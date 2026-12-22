@@ -1,6 +1,6 @@
 # High-craft UI transitions playbook
 
-AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names ten better ones, each with the job it does, its timing, a prompt to paste and tested code.
+AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code.
 
 ## Pick by the job
 
@@ -18,8 +18,18 @@ Use two or three per screen at most. Start with the ones marked Everyday; keep A
 | 8 | Search expand | Space is tight and search is secondary | Search is the main way in: show the field | Everyday |
 | 9 | Velocity tilt | A slider shows its value in a bubble | Precise numeric entry | Accent |
 | 10 | Liquid heart | Saving or liking is a moment to reward | The icon repeats down a long list | Accent |
+| 11 | Dark mode wipe | People switch theme with a visible control | The theme only follows the system setting | Accent |
+| 12 | Number odometer | A total or counter changes while people watch | Numbers change many times a second, or fill a table | Everyday |
+| 13 | Text decode | One short headline on a technical or playful brand | Body text, or anything read in a hurry | Accent |
+| 14 | Drag lift | People set their own order in a list | The order is automatic, or the list is very long | Everyday |
+| 15 | Avatar fan-out | A small group of two to seven people | Bigger groups: show a count that opens a list | Everyday |
+| 16 | Toast stack | Several short messages can arrive close together | The message needs an answer: use a dialog | Everyday |
+| 17 | Swipe actions | Touch-first lists with one or two quick actions | Desktop tools: show the buttons | Everyday |
+| 18 | Checkmark draw | A payment, order or upload has really finished | Small, frequent saves | Accent |
+| 19 | Carousel depth | A few visual items to browse for pleasure | People need to compare or scan everything: use a grid | Accent |
+| 20 | Delete collapse | One row leaves a list | Many rows leave at once: fade the list | Everyday |
 
-## The ten transitions
+## The transitions
 
 Try them all, with a slow-motion switch, in [demo.html](demo.html) (download it and open it in a browser). Each entry has a prompt to paste into any AI tool, and plain HTML, CSS and JavaScript to copy. Every one needs this shared setup first:
 
@@ -470,10 +480,478 @@ const toggleHeart = b => b.addEventListener('click', () => b.setAttribute('aria-
 
 </details>
 
-## Rules for all ten
+### 11. Dark mode wipe
 
-- **Motion explains something.** Each of the ten shows where a thing came from, what it became or how far along it is. If it explains nothing, cut it.
-- **Parts move at different times.** The leading edge goes first and the trailing edge catches up. This one idea drives the toggle, the pill, the magnetic label and the tilt.
+The new theme spreads out from the switch like ink. In the video a black blot with rounded lobes grows from the switch and covers the page in about 900 ms, with droplets landing ahead of it. Text changes colour exactly where the edge passes. The code draws the blot without the separate droplets.
+
+```text
+When the theme changes, reveal the new theme from the switch outward like spreading ink, over about 850 ms. Use the View Transitions API: clip the new page snapshot with a blot shape that starts at the switch and has rounded, uneven lobes. Don't fade colours one by one. Where the API is missing or reduced motion is on, switch at once. Remember the choice, and set it before first paint on the next visit.
+```
+
+The page can't be clicked while the ink spreads, so keep it under a second.
+
+<details><summary>Code: dark mode wipe</summary>
+
+```html
+<input class="fx switch" id="theme" type="checkbox" role="switch" aria-label="Dark mode">
+```
+
+```css
+/* Theme colours live in variables on :root and :root[data-theme="dark"]. The switch is styled in 1. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+```
+
+```js
+function inkWipe(origin, applyTheme, ms = 850) {
+  if (calm.matches || !document.startViewTransition) return applyTheme();
+  const b = origin.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const seed = Math.random() * 6;
+  const blot = (r, rough) => 'polygon(' + Array.from({ length: 240 }, (_, i) => {
+    const a = i / 240 * Math.PI * 2;                                  // same point count in every frame
+    const edge = r + rough * (Math.abs(Math.sin(a * 5.5 + seed)) + Math.abs(Math.sin(a * 9 - seed)) * .7);      // round lobes, like ink
+    return `${x + Math.cos(a) * edge}px ${y + Math.sin(a) * edge}px`;
+  }).join() + ')';
+  document.startViewTransition(applyTheme).ready.then(() => document.documentElement.animate(
+    { clipPath: [blot(0, 0), blot(far * .3, 34), blot(far, 60)] },
+    { duration: ms, easing: 'cubic-bezier(.4, 0, .6, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+}
+```
+
+</details>
+
+### 12. Number odometer
+
+Each digit rolls into place and never just swaps. In the video the leftmost digit starts first and the others follow about 70 ms apart, so the whole number takes about a second. Digits blur as they roll and fade at the top and bottom of their window.
+
+```text
+When this number changes, roll each digit vertically to its new value like an odometer. Start from the left, 60 ms apart, 800 ms each, slowing into place. Roll up for increases and down for decreases. Fade digits at the top and bottom edge. Use tabular figures so the width stays still, format with the user's locale, and expose the final number, not the rolling digits, to screen readers.
+```
+
+Call it once with the first value to draw the number without motion. It handles digits 0 to 9 only, so force Latin digits in locales that use others.
+
+<details><summary>Code: number odometer</summary>
+
+```html
+<span class="odometer"></span>
+```
+
+```css
+.odometer { display: inline-flex; font-size: 48px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.reel { height: 1.2em; overflow: hidden; mask-image: linear-gradient(#0000, #000 18% 82%, #0000); }
+.reel > span { display: block; white-space: pre; }
+```
+
+```js
+function odometer(el, value, { locale, ms = 800, stagger = 60 } = {}) {
+  const text = value.toLocaleString(locale), down = value < Number(el.dataset.value ?? value);
+  const at = [...el.querySelectorAll('.reel > span')].reverse().map(s =>       // where each reel is right now
+    -(parseFloat(getComputedStyle(s).translate.split(' ')[1]) || 0) / (s.offsetHeight / 20));
+  el.dataset.value = value; el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
+  el.replaceChildren(...[...text].map(ch => {
+    const box = document.createElement('span');
+    if (!/\d/.test(ch)) { box.textContent = ch; return box; }
+    const strip = box.appendChild(document.createElement('span'));
+    box.className = 'reel'; strip.textContent = [...'01234567890123456789'].join('\n');
+    strip.style.translate = `0 ${-ch * 5}%`; return box;                       // 20 digits: 5% each
+  }));
+  const strips = [...el.querySelectorAll('.reel > span')];
+  if (at.length && !calm.matches) strips.forEach((s, i) => {
+    let from = (at[strips.length - 1 - i] ?? 0) % 10, to = -parseFloat(s.style.translate.split(' ')[1]) / 5;
+    if (down) { from += 10; to += to + 10 <= from ? 10 : 0; } else if (to < from) to += 10;
+    s.animate({ translate: [`0 ${-from * 5}%`, `0 ${-to * 5}%`] },
+      { duration: ms, delay: i * stagger, fill: 'backwards', easing: 'cubic-bezier(.3, .1, .2, 1)' });
+  });
+}
+```
+
+</details>
+
+### 13. Text decode
+
+Letters scramble, then resolve into the headline. In the video pale orange symbols fill the line, turn a stronger orange and settle into black letters from left to right in about 1.2 s.
+
+```text
+When the headline changes, decode it: show random symbols in place of every letter, then settle the real letters from left to right over 1.1 s. Colour goes from pale accent to strong accent to text colour as each letter settles. Keep spaces fixed and use a monospace font so nothing jitters. Screen readers get the real text at once and never the symbols. Use it on one short headline, never on body text.
+```
+
+<details><summary>Code: text decode</summary>
+
+```html
+<h3 class="decode">Details make the product</h3>
+```
+
+```css
+.decode { min-height: 2.6em; margin: 0; font: 700 24px/1.3 ui-monospace, monospace; }   /* one width per letter: no jitter */
+.decode .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.decode i { font-style: normal; transition: color .25s; }
+.decode .hot { color: #f0641e; }
+.decode .pale { color: #f6c5ad; }
+```
+
+```js
+function decode(el, text, { ms = 1100, glyphs = 'ABCDEFX0123456789$%#@*<>=+' } = {}) {
+  clearInterval(el.decoding);
+  if (calm.matches) { el.textContent = text; return; }
+  const live = Object.assign(document.createElement('span'), { className: 'live', textContent: text });
+  const show = document.createElement('span'); show.ariaHidden = 'true';       // screen readers get the real text only
+  const letters = [...text].map(ch => show.appendChild(Object.assign(document.createElement('i'), { textContent: ch })));
+  el.replaceChildren(live, show);
+  const start = performance.now(), noise = () => glyphs[Math.random() * glyphs.length | 0];
+  const step = () => {
+    const front = (performance.now() - start) / ms * (letters.length + 8) - 8;
+    letters.forEach((s, i) => {
+      s.className = i < front ? '' : i < front + 6 ? 'hot' : 'pale';
+      s.textContent = i < front || text[i] === ' ' ? text[i] : noise();
+    });
+    if (front >= letters.length) { clearInterval(el.decoding); el.textContent = text; }
+  };
+  step(); el.decoding = setInterval(step, 50);
+}
+```
+
+</details>
+
+### 14. Drag lift
+
+The card lifts, its shadow grows and the list parts around it. In the video the card rises in about 150 ms, slightly larger and tilted 2 to 3°. The neighbours slide out of the way before it is dropped.
+
+```text
+Make this list reorderable by its handles. On grab, lift the row: scale 1.05, rotate 2 degrees, larger shadow, in 180 ms. It then follows the pointer with no lag. Neighbours slide aside in 250 ms as soon as the row passes their middle, so the gap shows where it will land. On drop it settles into the gap. Arrow keys on a focused handle move the row too. A cancelled drag puts everything back.
+```
+
+Rows must be the same height. For mixed heights, scrolling lists or dragging between lists, use a drag-and-drop library and copy the look.
+
+<details><summary>Code: drag lift</summary>
+
+```html
+<ul class="fx lift">
+  <li>Write the script<button class="grip" type="button" aria-label="Move Write the script">⠿</button></li>
+  <li>Record the voice<button class="grip" type="button" aria-label="Move Record the voice">⠿</button></li>
+  <li>Pick the thumbnail<button class="grip" type="button" aria-label="Move Pick the thumbnail">⠿</button></li>
+</ul>
+```
+
+```css
+.lift { display: grid; gap: 8px; width: 260px; margin: 0; padding: 0; list-style: none; }
+.lift li { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 14px; position: relative;
+  border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001; translate: 0 var(--dy, 0px);
+  transition: translate .25s var(--ease-out), scale .18s var(--ease-out), rotate .18s var(--ease-out), box-shadow .18s; }
+.lift .is-lifted { z-index: 1; scale: 1.05; rotate: 2deg; box-shadow: 0 0 0 1px #0001, 0 14px 28px #0003;
+  transition: scale .18s var(--ease-out), rotate .18s var(--ease-out), box-shadow .18s; }     /* no lag behind the pointer */
+.lift.is-settled li { transition: none; }
+.grip { width: 36px; height: 36px; border: 0; background: none; color: #8a8892; cursor: grab; touch-action: none; }
+```
+
+```js
+// Rows must be the same height. onReorder(li, newIndex) saves the order.
+function dragLift(list, onReorder = () => {}) {
+  let d;
+  const place = (li, i) => { const rest = [...list.children].filter(x => x !== li); list.insertBefore(li, rest[i] ?? null); onReorder(li, i); };
+  list.addEventListener('pointerdown', e => {
+    const grip = e.target.closest('.grip'); if (!grip || d || e.button) return;
+    const all = [...list.children], li = grip.closest('li'), from = all.indexOf(li);
+    d = { li, all, from, to: from, y: e.clientY, step: all.length > 1 ? all[1].offsetTop - all[0].offsetTop : 0 };
+    grip.setPointerCapture(e.pointerId); li.classList.add('is-lifted');
+  });
+  list.addEventListener('pointermove', e => {
+    if (!d || d.done) return;
+    const dy = e.clientY - d.y, { from, step } = d;
+    d.to = step ? Math.max(0, Math.min(d.all.length - 1, from + Math.round(dy / step))) : from;
+    d.all.forEach((li, i) => li.style.setProperty('--dy', (li === d.li ? dy
+      : i > from && i <= d.to ? -step : i < from && i >= d.to ? step : 0) + 'px'));      // the list parts around it
+  });
+  const drop = async e => {
+    if (!d || d.done) return;
+    d.done = true; if (e.type === 'pointercancel') { d.to = d.from; d.all.forEach(li => li.style.removeProperty('--dy')); }
+    d.li.classList.remove('is-lifted'); d.li.style.setProperty('--dy', (d.to - d.from) * d.step + 'px');
+    await Promise.allSettled(list.getAnimations({ subtree: true }).map(a => a.finished));
+    list.classList.add('is-settled'); d.all.forEach(li => li.style.removeProperty('--dy'));
+    if (d.to !== d.from) place(d.li, d.to);
+    list.offsetWidth; list.classList.remove('is-settled'); d = null;
+  };
+  list.addEventListener('pointerup', drop); list.addEventListener('pointercancel', drop);
+  list.addEventListener('keydown', e => {
+    const by = { ArrowUp: -1, ArrowDown: 1 }[e.key], li = e.target.closest('.grip')?.closest('li'); if (!by || !li || d) return;
+    e.preventDefault(); const i = [...list.children].indexOf(li) + by;
+    if (i >= 0 && i < list.children.length) { place(li, i); e.target.focus(); }
+  });
+}
+```
+
+</details>
+
+### 15. Avatar fan-out
+
+Stacked faces spread apart when you start to hover. In the video they move outward from the middle one in about 450 ms, and the face under the cursor grows and rises a little. They close again in about 250 ms.
+
+```text
+Show the avatars as an overlapping stack. On hover or keyboard focus, spread them outward from the middle one until none overlap, in 450 ms with a slight overshoot; close in 240 ms. The one under the pointer grows 12% and rises 4 px. Cover the gaps with invisible hit areas so hover doesn't flicker, and reserve the full width so nothing around it moves. Each avatar is a link with the person's name.
+```
+
+Set `--i` on each item to its distance from the middle: -2, -1, 0, 1, 2.
+
+<details><summary>Code: avatar fan-out</summary>
+
+```html
+<ul class="fx faces">
+  <li style="--i:-2"><a href="#ana" aria-label="Ana" style="background:#f9cfae">A</a></li>
+  <li style="--i:-1"><a href="#ben" aria-label="Ben" style="background:#c9d2fb">B</a></li>
+  <li style="--i:0"><a href="#cleo" aria-label="Cleo" style="background:#bfe8d5">C</a></li>
+  <li style="--i:1"><a href="#dee" aria-label="Dee" style="background:#fbdc8c">D</a></li>
+  <li style="--i:2"><a href="#eli" aria-label="Eli" style="background:#f5c8df">E</a></li>
+</ul>
+```
+
+```css
+.faces { display: flex; margin: 0; padding: 0; list-style: none; }
+.faces li { position: relative; z-index: calc(9 - var(--i)); transition: translate .24s var(--ease-edge); }
+.faces li + li { margin-left: -30px; }
+.faces li::before { content: ""; position: absolute; inset: -6px; }                 /* bridges the gaps, so hover never flickers */
+.faces a { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff;
+  color: var(--ink); font-weight: 600; text-decoration: none; transition: scale .2s var(--ease-pop), translate .2s var(--ease-pop), box-shadow .2s; }
+.faces:is(:hover, :focus-within) li { translate: calc(var(--i) * 34px); transition: translate .45s var(--ease-pop); }   /* outward from the middle */
+.faces a:is(:hover, :focus-visible) { scale: 1.12; translate: 0 -4px; box-shadow: 0 8px 16px #0002; }
+```
+
+</details>
+
+### 16. Toast stack
+
+Notifications compress into a pile, then expand. In the video each new one slides up from below in about 300 ms. The older ones shrink behind it, 8 px higher, with their text hidden. Hovering spreads them into a readable list in about 450 ms.
+
+```text
+Stack notifications instead of listing them. The newest sits in front; older ones sit behind it, each 8 px higher and 5% smaller, with their text hidden. Show at most three. On hover or keyboard focus, spread them into a full list, nearest first. Each leaves after 6 seconds, but time stops for all of them while the pile is open. A toast flying in under the pointer must not count as a hover. Announce them politely to screen readers, and never put the only copy of an important message here.
+```
+
+The list must be on the page before the first toast, or screen readers may miss it. On touch screens a tap opens the pile.
+
+<details><summary>Code: toast stack</summary>
+
+```html
+<ol class="fx toasts" role="status"></ol>
+```
+
+```css
+.toasts { --h: 52px; position: relative; width: 260px; height: calc(var(--h) * 3 + 16px); margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.toasts li { position: absolute; inset: auto 0 0; height: var(--h); display: flex; align-items: center; padding: 0 16px;
+  border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #0001, 0 6px 18px #0001; z-index: calc(9 - var(--n));
+  transform-origin: top; translate: 0 calc(var(--n) * -8px); scale: calc(1 - var(--n) * .05);
+  transition: translate .4s var(--ease-out), scale .4s var(--ease-out), opacity .25s; }
+.toasts .is-here { pointer-events: auto; }                    /* a toast flying in under the pointer is not a hover */
+.toasts li::after { content: ""; position: absolute; inset: -8px 0; z-index: -1; }          /* bridges the gaps when open */
+.toasts li > span { transition: opacity .2s; }
+.toasts li:not(:first-child) > span { opacity: 0; }                                          /* only the newest is readable in the pile */
+.toasts li:nth-child(n + 4), .toasts li.is-leaving { opacity: 0; pointer-events: none; }
+.toasts:is(:hover, :focus-within) li { translate: 0 calc(var(--n) * (var(--h) + 8px) * -1); scale: 1; transition-delay: calc(var(--n) * 40ms); }
+.toasts:is(:hover, :focus-within) li > span { opacity: 1; }
+@starting-style { .toasts li { translate: 0 60px; opacity: 0; } }
+```
+
+```js
+function toast(list, text, ms = 6000) {
+  const li = document.createElement('li'), number = () => [...list.children].forEach((x, i) => x.style.setProperty('--n', i));
+  li.append(Object.assign(document.createElement('span'), { textContent: text }));
+  li.style.setProperty('--n', 0); list.prepend(li); number();
+  setTimeout(() => li.classList.add('is-here'), 450);
+  let left = ms;
+  const clock = setInterval(async () => {
+    if (list.matches(':hover, :focus-within') || (left -= 250) > 0) return;         // time stands still while someone reads
+    clearInterval(clock); li.classList.add('is-leaving');
+    await Promise.allSettled(li.getAnimations().map(a => a.finished)); li.remove(); number();
+  }, 250);
+}
+```
+
+</details>
+
+### 17. Swipe actions
+
+The row slides and the actions stretch out behind it. In the video the buttons start as thin slivers and widen with the finger, and their labels fade in once they fit. Pulling further stretches them beyond their resting size; on release they spring back to it.
+
+```text
+Let this row be swiped left to reveal its actions. Tie the buttons' width directly to the drag, starting from nothing, and fade their labels in once there is room. Past the resting width, keep stretching them with resistance. On release, settle open or closed in 350 ms. Vertical scrolling must still work. Tabbing to the actions opens the row and Escape closes it. Offer the same actions somewhere visible too, because swiping is hard to discover.
+```
+
+<details><summary>Code: swipe actions</summary>
+
+```html
+<div class="fx swipe">
+  <div class="front"><b>Invoice ready</b><br>Due at the end of the month</div>
+  <div class="actions"><button type="button" style="background:#555bd8">Archive</button><button type="button" style="background:#d83a31">Delete</button></div>
+</div>
+```
+
+```css
+@property --open { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.swipe { position: relative; overflow: hidden; width: 280px; border-radius: 12px; touch-action: pan-y; transition: --open .35s var(--ease-out); }
+.swipe.is-dragging { transition: none; user-select: none; }
+.front { padding: 10px 14px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #0001; translate: calc(var(--open) * -1); cursor: grab; }
+.actions { position: absolute; inset: 0 0 0 auto; display: flex; gap: 6px; width: var(--open); padding-left: 6px; overflow: hidden; }
+.actions button { flex: 1; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600;
+  opacity: clamp(0, (var(--open) - 40px) / 60px, 1); }                                       /* labels never squeeze into slivers */
+```
+
+```js
+function swipeActions(row, rest = 148) {
+  const front = row.querySelector('.front'); let open = 0, d;
+  const set = px => { open = px; row.style.setProperty('--open', px + 'px'); };
+  front.addEventListener('pointerdown', e => { if (!e.button) d = { x: e.clientX, y: e.clientY, from: open }; });
+  front.addEventListener('pointermove', e => {
+    if (!d) return;
+    const dx = d.x - e.clientX;
+    if (!d.on) { if (Math.abs(dx) < 6) return; d.on = true; front.setPointerCapture(e.pointerId); row.classList.add('is-dragging'); }
+    const to = d.from + dx; set(Math.max(0, to > rest ? rest + (to - rest) * .45 : to));     // past rest, the buttons stretch
+  });
+  const end = () => { if (!d) return; row.classList.remove('is-dragging');
+    if (d.on) set(open > (d.from ? rest * .75 : rest * .35) ? rest : 0); else set(0); d = null; };
+  front.addEventListener('pointerup', end); front.addEventListener('pointercancel', end);
+  row.addEventListener('focusin', () => set(rest));                                          // Tab reveals the actions
+  row.addEventListener('focusout', e => { if (!row.contains(e.relatedTarget)) set(0); });
+  row.addEventListener('keydown', e => { if (e.key === 'Escape') { document.activeElement.blur(); set(0); } });
+}
+```
+
+</details>
+
+### 18. Checkmark draw
+
+The circle closes, then the tick draws itself. In the video the ring takes about 850 ms and the tick about 350 ms after it. A small swell and one fading ring finish it.
+
+```text
+On success, draw the confirmation: a ring closes clockwise from the top in 800 ms, and only then the tick draws in 350 ms, short stroke first. Finish with an 8% swell and one ring that expands and fades. Play it once, for real completions only. Use SVG strokes, and announce the result in text as well.
+```
+
+To use it as a loading state, tie the ring to real progress and draw the tick only at 100%.
+
+<details><summary>Code: checkmark draw</summary>
+
+```html
+<svg class="fx tick" viewBox="0 0 52 52" width="96" fill="none" role="img" aria-label="Done">
+  <circle class="track" cx="26" cy="26" r="20"/><circle class="ping" cx="26" cy="26" r="20"/>
+  <circle class="ring" cx="26" cy="26" r="20" pathLength="1" transform="rotate(-90 26 26)"/>
+  <path class="mark" d="M17.5 26.5l6 6 11.5-12" pathLength="1"/>
+</svg>
+```
+
+```css
+.tick { overflow: visible; stroke: #169c5a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tick .track { stroke: var(--muted); }
+.tick .ring, .tick .mark { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.tick .ping { opacity: 0; transform-origin: center; }
+.tick.is-done { animation: tick-pop .35s var(--ease-pop) 1.15s; }
+.tick.is-done .ring { animation: tick-draw .8s cubic-bezier(.6, 0, .3, 1) forwards; }
+.tick.is-done .mark { animation: tick-draw .35s var(--ease-edge) .85s forwards; }              /* only after the circle closes */
+.tick.is-done .ping { animation: tick-ping .5s var(--ease-out) 1.2s; }
+@keyframes tick-draw { to { stroke-dashoffset: 0; } }
+@keyframes tick-pop { 40% { scale: 1.08; } }
+@keyframes tick-ping { from { opacity: .5; stroke-width: 4; } to { opacity: 0; stroke-width: 1; transform: scale(1.4); } }
+```
+
+```js
+const drawTick = svg => { svg.classList.remove('is-done'); svg.getBoundingClientRect(); svg.classList.add('is-done'); };
+```
+
+</details>
+
+### 19. Carousel depth
+
+Side cards shrink and blur while the centre one stays sharp. In the video the neighbours sit at about 77% size, slightly blurred and paler. A click brings one to the front in about 450 ms, sharpening as it arrives.
+
+```text
+Give this carousel depth. The centre card is full size and sharp; its neighbours are 77% size, blurred by 2 px, paler and partly tucked behind it. On a click or arrow key, slide, scale and sharpen together over 450 ms. It wraps round without a visible jump. Never move on its own. Mark the current card for screen readers.
+```
+
+Blur is costly to draw: keep it to the two visible neighbours. The code needs at least five cards to wrap cleanly.
+
+<details><summary>Code: carousel depth</summary>
+
+```html
+<div class="fx depth" role="group" aria-label="Collections">
+  <button type="button" style="background:linear-gradient(#ffb066,#ee5414)">Halo</button>
+  <button type="button" style="background:linear-gradient(#9fb0ff,#3c50dc)">Orbit</button>
+  <button type="button" style="background:linear-gradient(#a5e3cc,#13826a)">Tide</button>
+  <button type="button" style="background:linear-gradient(#ffb3d2,#d43f85)">Bloom</button>
+  <button type="button" style="background:linear-gradient(#ffe29a,#dd9a1c)">Dune</button>
+</div>
+```
+
+```css
+.depth { position: relative; width: 280px; height: 170px; overflow: hidden; }
+.depth button { position: absolute; inset: 10px 85px 32px; display: flex; align-items: end; padding: 12px; border: 0; border-radius: 14px; color: #fff; font-weight: 700;
+  translate: calc(var(--o) * 76%); scale: calc(1 - var(--a) * .23); z-index: calc(5 - var(--a));
+  filter: blur(calc(var(--a) * 2px)); opacity: calc(1 - var(--a) * .4);
+  transition: translate .45s var(--ease-out), scale .45s var(--ease-out), filter .45s, opacity .45s; }
+.depth [aria-current="true"] { box-shadow: 0 10px 20px #0003; }
+.depth [data-far] { opacity: 0; visibility: hidden; }
+```
+
+```js
+function carouselDepth(root) {
+  const cards = [...root.children], n = cards.length;
+  const go = to => cards.forEach((c, i) => {
+    let o = (i - to + n) % n; if (o > n / 2) o -= n;                    // shortest way round: -2 … 2
+    c.style.setProperty('--o', o); c.style.setProperty('--a', Math.abs(o));
+    c.toggleAttribute('data-far', Math.abs(o) > 1); c.setAttribute('aria-current', o === 0);
+  });
+  root.addEventListener('click', e => { const i = cards.indexOf(e.target.closest('button')); if (i >= 0) go(i); });
+  root.addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!by) return;
+    e.preventDefault(); const i = (cards.findIndex(c => c.ariaCurrent === 'true') + by + n) % n; go(i); cards[i].focus();
+  });
+  go(0);
+}
+```
+
+</details>
+
+### 20. Delete collapse
+
+The row folds away and the list closes the gap. In the video the row turns pale red on the click and holds for about 300 ms. It then folds up from its top edge while the rows below rise, in about 550 ms.
+
+```text
+When a row is deleted, tint it pale red at once, then fold it away along its top edge while its height closes to zero, in 450 ms, so the rows below rise in the same movement. Never remove it first and let the list jump. Move keyboard focus to the next row's button. If the server refuses the delete, bring the row back and say why. Offer Undo.
+```
+
+Pairs well with 2: hold to confirm, then collapse.
+
+<details><summary>Code: delete collapse</summary>
+
+```html
+<ul class="fx rows">
+  <li><div class="fold"><div class="row">Cover photo<button type="button" aria-label="Delete Cover photo">✕</button></div></div></li>
+  <li><div class="fold"><div class="row">Old draft<button type="button" aria-label="Delete Old draft">✕</button></div></div></li>
+  <li><div class="fold"><div class="row">Old draft, copy<button type="button" aria-label="Delete Old draft, copy">✕</button></div></div></li>
+  <li><div class="fold"><div class="row">Script<button type="button" aria-label="Delete Script">✕</button></div></div></li>
+</ul>
+```
+
+```css
+.rows { width: 260px; margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #0001, 0 6px 18px #0001; }
+.rows li { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--ease-edge) .15s; }
+.fold { min-height: 0; overflow: hidden; transform-origin: top; transform: perspective(500px) rotateX(0deg);
+  transition: transform .45s var(--ease-edge) .15s, background .12s, opacity .15s .42s; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 4px 14px; border-bottom: 1px solid #0001; }
+.row button { width: 36px; height: 36px; border: 0; background: none; color: #8a8892; }
+.rows .is-going { grid-template-rows: 0fr; pointer-events: none; }                     /* the gap closes */
+.is-going .fold { background: #fde4e2; transform: perspective(500px) rotateX(-80deg); opacity: 0; }  /* the row folds */
+```
+
+```js
+async function collapseRow(li) {
+  const next = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector('button');
+  li.classList.add('is-going'); li.inert = true; next?.focus({ preventScroll: true });
+  await Promise.allSettled(li.getAnimations({ subtree: true }).map(a => a.finished));
+  li.remove();
+}
+```
+
+</details>
+
+## Rules for all of them
+
+- **Motion explains something.** Each one shows where a thing came from, what it became or how far along it is. If it explains nothing, cut it.
+- **Parts move at different times.** The leading edge goes first and the trailing edge catches up. This one idea drives the toggle, the pill, the magnetic label, the tilt and the rolling digits.
 - **One object changes; nothing is swapped.** The button becomes the bar, and the skeleton becomes the card.
 - **Leaving is faster than arriving.** Close in about 200 ms what opened in about 300 ms.
 - **Interruptible.** A second click mid-motion reverses from where it is and never queues.
@@ -496,8 +974,15 @@ Motion rules for this project
   - Tasks with measurable progress: the button morphs into the progress bar and back.
   - Menus and popovers: scale from the corner touching the trigger; close faster than open.
   - Compact search: the icon unrolls into the field and slides aside.
+  - Changing totals: each digit rolls to its new value, left to right.
+  - Reordering: the row lifts, its shadow grows and the list parts around it.
+  - Avatar groups: the stack spreads from the middle on hover or focus.
+  - Notifications: they pile up, newest in front, and spread out on hover or focus.
+  - Swipe rows: the action buttons widen with the finger.
+  - Deleting a row: it folds away while the list closes the gap.
 - Accents, at most one per screen: magnetic main button, slider bubble that tilts with
-  drag speed, heart that fills like liquid.
+  drag speed, heart that fills like liquid, theme change that spreads like ink, headline
+  that decodes, tick that draws itself, carousel with depth.
 - Different parts of one object move at different times. Never swap one element for another.
 - State changes on input; motion follows and can be interrupted.
 - Honour prefers-reduced-motion. Everything works by keyboard and touch.
@@ -517,9 +1002,14 @@ Motion rules for this project
 
 ## Source and limits
 
-The ten names and what each one does come from the 39-second video “10 high-craft transitions AI won’t give you unless you ask for them” by Miles Yoon (@milesyoon on Instagram).
+The names and what each one does come from two short videos:
 
-- **From the video:** the names, the spoken descriptions and the visible behaviour. Timings were read off its 24 frames per second, so each is good to about 40 ms, and the editor may have changed the speed.
-- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The video shows no code or settings.
-- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one.
+- **1 to 10:** "10 high-craft transitions AI won't give you unless you ask for them" (39 seconds) by Miles Yoon (@milesyoon on Instagram).
+- **11 to 20:** "10 more high-craft transitions AI won't give you unless you ask for them" (46 seconds). A comment shown in the video names @theecommguy as its author.
+
+What comes from where:
+
+- **From the videos:** the names, the spoken descriptions and the visible behaviour. Timings were read off the frames (24 and 30 per second), so each is good to about 40 ms, and the editor may have changed the speed.
+- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The videos show no code or settings.
+- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme switches at once.
 - **Text in the code** (labels, “Done”, “Try again”) is sample English. Move it to your translation files.
