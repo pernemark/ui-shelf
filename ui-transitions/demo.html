@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ten UI transitions</title>
+<meta name="claude:search" content="Live demo of ten interface transitions: toggle squash, hold to confirm, magnetic button, tab pill glide, skeleton handoff, button to progress, origin-aware menu, search expand, velocity tilt and liquid heart. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0b0a10;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#ff4a1c;color:#0b0a10;padding:32px max(20px,calc(50vw - 600px))}h1{font:800 clamp(36px,6vw,52px)/1.05 "Sofia Sans Condensed",system-ui,sans-serif;margin:0 0 8px;text-wrap:balance}
+header p{margin:0 0 16px;max-width:60ch}.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.slow input{width:20px;height:20px;accent-color:#0b0a10}
+main{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));max-width:1240px;margin:auto;padding:24px 20px 48px}
+section{background:var(--surface);border-radius:16px;padding:18px;min-height:330px;display:grid;grid-template-rows:auto auto 1fr}
+h2{font:800 24px/1.1 "Sofia Sans Condensed",system-ui,sans-serif;margin:0}section>p{margin:4px 0 0;font-size:15px;color:#4c4a53}.stage{display:grid;place-items:center;padding-block:16px}#s7 .stage{align-items:start}button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #0b0a10;outline-offset:2px}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}.content p{margin:4px 0 0}.content b{display:block;margin-top:8px}
+.again{justify-self:end;border:0;background:none;text-decoration:underline;font-size:15px;min-height:44px}
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* edges that stretch */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --accent: #1fa74f; --danger: #ee4d43;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* 1. Toggle squash */
+.switch { appearance: none; position: relative; width: 52px; height: 32px; margin: 0;
+  border-radius: 99px; background: #d6d5da; cursor: pointer; transition: background .3s; }
+.switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 23px;
+  border-radius: 99px; background: #fff; box-shadow: 0 1px 3px #0003;
+  transition: left .26s var(--ease-edge), right .26s var(--ease-edge) .14s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { left: 23px; right: 3px;
+  transition: right .26s var(--ease-edge), left .26s var(--ease-edge) .14s; }
+
+/* 2. Hold to confirm */
+.hold { --hold: 1400ms; position: relative; overflow: hidden; padding: 12px 40px; border: 0; border-radius: 10px;
+  background: #edebf0; color: #b3372f; font-weight: 600; touch-action: none; user-select: none;
+  transition: scale .2s var(--ease-pop), background .15s, color .15s; }
+.hold::before { content: ""; position: absolute; inset: 0; background: #ee4d4344;
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-edge); }
+.hold span { position: relative; }
+.hold.is-holding { scale: .97; }
+.hold.is-holding::before { transform: scaleX(1); transition: transform var(--hold) linear; }
+.hold.is-done { background: var(--danger); color: #fff; scale: 1.03; }
+
+/* 3. Magnetic button */
+.magnet { display: inline-block; --x: 0px; --y: 0px; }
+.magnet button { padding: 14px 26px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600;
+  translate: var(--x) var(--y); transition: translate .35s var(--ease-out); }
+.magnet button span { display: block;
+  translate: calc(var(--x) * .4) calc(var(--y) * .4); transition: translate .35s var(--ease-out); }
+
+/* 4. Tab pill glide */
+.tabs { position: relative; display: inline-flex; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: var(--muted); }
+.tabs legend, .tabs input { position: absolute; opacity: 0; pointer-events: none; }
+.tabs label { position: relative; padding: 8px 14px; font-weight: 600; color: #77757e; cursor: pointer; transition: color .15s; }
+.tabs label:has(:checked) { color: var(--ink); }
+.tabs label:has(:focus-visible) { outline: 2px solid; border-radius: 99px; }
+.tabs::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: var(--l, 4px); right: var(--r, 75%);
+  border-radius: 99px; background: #fff; box-shadow: 0 1px 4px #0002; }
+.tabs[data-dir="right"]::before { transition: right .28s var(--ease-out), left .34s var(--ease-pop) .1s; }
+.tabs[data-dir="left"]::before  { transition: left .28s var(--ease-out), right .34s var(--ease-pop) .1s; }
+
+/* 5. Skeleton handoff */
+@property --p { syntax: "<percentage>"; inherits: true; initial-value: -20%; }
+.handoff { display: grid; width: 260px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 2px 12px #0001; }
+.handoff > * { grid-area: 1 / 1; }                      /* same cell: no layout shift */
+.skeleton { position: relative; display: grid; gap: 10px; align-content: start; }
+.skeleton i { height: 14px; border-radius: 6px; background: var(--muted); }
+.skeleton::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, #fff0 calc(var(--p) - 14%), #fffc var(--p), #fff0 calc(var(--p) + 14%)); }
+.handoff[aria-busy="true"] { animation: sweep 1.4s linear infinite; }
+.handoff[aria-busy="true"] .content { visibility: hidden; }
+.handoff[aria-busy="false"] { animation: sweep .6s var(--ease-edge) both; }
+.handoff[aria-busy="false"] .content  { mask-image: linear-gradient(100deg, #000 calc(var(--p) - 14%), #0000 var(--p)); }
+.handoff[aria-busy="false"] .skeleton { mask-image: linear-gradient(100deg, #0000 calc(var(--p) - 14%), #000 var(--p)); }
+@keyframes sweep { from { --p: -20%; } to { --p: 120%; } }
+
+/* 6. Button to progress */
+.morph { --v: 0; display: grid; place-items: center; width: 260px; height: 64px; position: relative; }
+.shell { position: relative; overflow: hidden; width: 120px; height: 44px; border-radius: 99px; background: var(--ink);
+  transition: width .35s var(--ease-out), height .35s var(--ease-out), background .15s; }
+.shell button { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: #fff; font-weight: 600; transition: opacity .15s .15s; }
+.fill { position: absolute; inset: 0; border-radius: 99px; background: var(--ink); opacity: 0;
+  translate: calc(var(--v) * 1% - 100%); transition: translate .2s linear; }
+.pct { position: absolute; right: 0; bottom: 4px; font-size: 12px; opacity: 0; transition: opacity .2s; }
+[data-state="busy"] .shell { width: 260px; height: 8px; background: var(--muted); }
+[data-state="busy"] .shell button { opacity: 0; transition-delay: 0s; }
+[data-state="busy"] .fill { opacity: 1; transition: translate .2s linear, opacity 0s .35s; }  /* after the morph */
+[data-state="busy"] .pct { opacity: 1; }
+
+/* 7. Origin-aware menu */
+.menu { position: relative; display: inline-block; }
+.menu > button { border: 0; border-radius: 8px; padding: 8px 10px; background: #edebf0; }
+.menu ul { position: absolute; top: calc(100% + 8px); right: 0; width: 160px; margin: 0; padding: 6px; list-style: none; z-index: 5;
+  border-radius: 12px; background: #fff; box-shadow: 0 8px 28px #0002;
+  transform-origin: top right;                          /* the corner that touches the trigger */
+  scale: .78; opacity: 0; visibility: hidden;
+  transition: scale .18s var(--ease-edge), opacity .15s, visibility 0s .18s; }
+.menu li { opacity: 0; transition: opacity .1s; }
+.menu li button { width: 100%; padding: 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.menu li button:hover { background: #edebf0; }
+[aria-expanded="true"] + ul { scale: 1; opacity: 1; visibility: visible; transition: scale .28s var(--ease-out), opacity .12s; }
+[aria-expanded="true"] + ul li { opacity: 1; transition: opacity .16s calc(sibling-index() * 20ms); }
+
+/* 8. Search expand */
+.search { display: flex; align-items: center; overflow: hidden; width: 44px; height: 44px; margin-inline: auto;
+  border-radius: 99px; background: #edebf0; transition: width .4s var(--ease-out); }
+.search button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 16px 0 4px; background: none; font: inherit;
+  opacity: 0; visibility: hidden; transition: opacity .1s; }
+.search.is-open { width: 260px; }
+.search.is-open input { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
+.search:focus-within { outline: 2px solid #0003; }
+
+/* 9. Velocity tilt */
+.tilt { --thumb: 20px; position: relative; width: 260px; padding-top: 44px; }
+.tilt input { width: 100%; margin: 0; height: var(--thumb); accent-color: var(--ink); }
+.tilt output { position: absolute; top: 0; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+  translate: -50%; rotate: var(--deg, 0deg); transform-origin: 50% calc(100% + 6px); pointer-events: none; }
+
+/* 10. Liquid heart */
+.heart { border: 0; background: none; }
+.heart .wave { fill: #fb4f52; }
+.heart .line { stroke: var(--ink); stroke-width: 1; transition: stroke .15s; }
+.heart .level { transform: translateY(23px); transition: transform .25s var(--ease-edge); }
+.heart[aria-pressed="true"] .level { transform: translateY(2px); transition: transform .65s cubic-bezier(.4, .3, .5, 1); }
+.heart[aria-pressed="true"] .wave { animation: slosh .7s ease-out; }
+.heart[aria-pressed="true"] .line { stroke: #d9363c; transition-delay: .5s; }
+.heart[aria-pressed="true"] svg { animation: swell .6s var(--ease-out); }
+@keyframes slosh { from { transform: translateX(0) scaleY(1.3); } to { transform: translateX(-12px) scaleY(1); } }
+@keyframes swell { 30% { scale: 1.09; } }
+</style></head><body><header><h1>Ten UI transitions</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
+<section id="s1"><h2>1. Toggle squash</h2><p>Click it. The leading edge goes first, the trailing edge catches up.</p><div class="stage"><input class="fx switch" type="checkbox" role="switch" aria-label="Notifications">
+</div></section>
+<section id="s2"><h2>2. Hold to confirm</h2><p>Press and let go early, then hold for the full 1.4 seconds.</p><div class="stage"><button class="hold" type="button"><span>Hold to delete</span></button>
+</div></section>
+<section id="s3"><h2>3. Magnetic button</h2><p>Bring a mouse near it. The label leans further than the button.</p><div class="stage"><span class="fx magnet"><button type="button"><span>Get started →</span></button></span>
+</div></section>
+<section id="s4"><h2>4. Tab pill glide</h2><p>Jump from Day to Year. The front edge arrives before the back.</p><div class="stage"><fieldset class="fx tabs"><legend>Range</legend>
+  <label><input type="radio" name="range" value="day" checked>Day</label>
+  <label><input type="radio" name="range" value="week">Week</label>
+  <label><input type="radio" name="range" value="month">Month</label>
+  <label><input type="radio" name="range" value="year">Year</label>
+</fieldset>
+</div></section>
+<section id="s5"><h2>5. Skeleton handoff</h2><p>The loading shimmer wipes the real content in.</p><div class="stage"><article class="fx handoff" aria-busy="true">
+  <div class="skeleton" aria-hidden="true"><i style="height:90px"></i><i style="width:60%"></i><i style="width:85%"></i></div>
+  <div class="content"><div class="pic"></div><b>Halo lamp</b><p>Hand-blown glass, warm light.</p></div>
+</article>
+</div><button class="again" type="button">Replay</button></section>
+<section id="s6"><h2>6. Button to progress</h2><p>Click it. The button becomes the bar, then turns back.</p><div class="stage"><div class="fx morph" data-state="idle">
+  <div class="shell"><span class="fill"></span><button type="button">Upload ↑</button></div>
+  <output class="pct"></output>
+</div>
+</div></section>
+<section id="s7"><h2>7. Origin-aware menu</h2><p>It grows out of the corner that touches the dots.</p><div class="stage"><div class="fx menu">
+  <button type="button" aria-expanded="false" aria-controls="m1" aria-label="More actions">•••</button>
+  <ul id="m1"><li><button>Rename</button></li><li><button>Duplicate</button></li><li><button>Share link</button></li><li><button>Delete</button></li></ul>
+</div>
+</div></section>
+<section id="s8"><h2>8. Search expand</h2><p>Click the icon. It unrolls and slides aside.</p><div class="stage"><form class="fx search" role="search">
+  <button type="button" aria-label="Search" aria-expanded="false">
+    <svg viewBox="0 0 20 20" width="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/></svg>
+  </button>
+  <input type="search" name="q" aria-label="Search products" placeholder="Search products">
+</form>
+</div></section>
+<section id="s9"><h2>9. Velocity tilt</h2><p>Drag fast, then stop dead.</p><div class="stage"><div class="fx tilt"><output></output><input type="range" min="0" max="100" value="20" aria-label="Volume"></div>
+</div></section>
+<section id="s10"><h2>10. Liquid heart</h2><p>Click it. It fills, sloshes and settles.</p><div class="stage"><button class="fx heart" type="button" aria-pressed="false" aria-label="Save to favourites">
+  <svg viewBox="0 0 24 24" width="72" fill="none">
+    <clipPath id="heart"><path d="M12 21C12 21 3 14.5 3 8.5A4.6 4.6 0 0 1 12 6.8A4.6 4.6 0 0 1 21 8.5C21 14.5 12 21 12 21Z"/></clipPath>
+    <g clip-path="url(#heart)"><g class="level"><path class="wave" d="M-12 0q3-3 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-12Z"/></g></g>
+    <path class="line" d="M12 21C12 21 3 14.5 3 8.5A4.6 4.6 0 0 1 12 6.8A4.6 4.6 0 0 1 21 8.5C21 14.5 12 21 12 21Z"/>
+  </svg>
+</button>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// 2. Hold to confirm
+function holdToConfirm(btn, onConfirm, { ms = 1400, ask = () => confirm('Delete this item?') } = {}) {
+  let timer;
+  btn.style.setProperty('--hold', ms + 'ms');
+  const finish = () => { stop(); btn.classList.add('is-done'); onConfirm(); };
+  const start = () => { if (timer || btn.classList.contains('is-done')) return;
+    btn.classList.add('is-holding'); timer = setTimeout(finish, ms); };
+  const stop = () => { clearTimeout(timer); timer = 0; btn.classList.remove('is-holding'); };
+  btn.addEventListener('pointerdown', e => e.button === 0 && start());
+  for (const t of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) btn.addEventListener(t, stop);
+  const isKey = e => e.key === ' ' || e.key === 'Enter';
+  btn.addEventListener('keydown', e => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) start(); } });
+  btn.addEventListener('keyup', e => { if (isKey(e)) { e.preventDefault(); stop(); } });
+  // Screen readers and voice control click without holding: ask in words instead.
+  btn.addEventListener('click', e => { if (e.detail === 0 && ask()) finish(); });
+}
+
+// 3. Magnetic button
+function magnetic(el, { reach = 60, pull = .28 } = {}) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();              // the wrapper never moves
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const near = !calm.matches && Math.abs(dx) < r.width / 2 + reach && Math.abs(dy) < r.height / 2 + reach;
+    el.style.setProperty('--x', near ? dx * pull + 'px' : '0px');
+    el.style.setProperty('--y', near ? dy * pull + 'px' : '0px');
+  }, { passive: true });
+}
+
+// 4. Tab pill glide
+function pillTabs(root) {
+  let last = 0;
+  const move = animate => {
+    const tab = root.querySelector('input:checked').parentElement;
+    if (animate) root.dataset.dir = tab.offsetLeft > last ? 'right' : 'left'; else delete root.dataset.dir;
+    last = tab.offsetLeft;
+    root.style.setProperty('--l', last + 'px');
+    root.style.setProperty('--r', root.clientWidth - last - tab.offsetWidth + 'px');
+  };
+  root.addEventListener('change', () => move(true));
+  new ResizeObserver(() => move(false)).observe(root);
+}
+
+// 5. Skeleton handoff
+// When the data has arrived and the content is rendered (restarts the sweep as a reveal):
+function handoff(card) { card.style.animation = 'none'; card.offsetWidth; card.style.animation = ''; card.setAttribute('aria-busy', 'false'); }
+
+// 6. Button to progress
+// task(report) returns a promise and calls report(0..100) as it goes.
+function buttonToProgress(root, task) {
+  const btn = root.querySelector('button'), pct = root.querySelector('.pct'), label = btn.textContent;
+  const report = v => { root.style.setProperty('--v', v); pct.textContent = Math.round(v) + '%'; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  btn.addEventListener('click', async () => {
+    if (root.dataset.state === 'busy') return;
+    report(0); root.dataset.state = 'busy'; btn.setAttribute('aria-disabled', 'true');
+    let text = 'Done ✓';
+    try { await task(report); report(100); await wait(400); } catch { text = 'Try again'; }
+    btn.textContent = text; root.dataset.state = 'idle'; btn.removeAttribute('aria-disabled');
+    if (text !== 'Try again') { await wait(1500); btn.textContent = label; }
+  });
+}
+
+// 7. Origin-aware menu
+function originMenu(root) {
+  const trigger = root.querySelector('[aria-expanded]');
+  const set = open => trigger.setAttribute('aria-expanded', open);
+  trigger.addEventListener('click', () => set(trigger.ariaExpanded !== 'true'));
+  root.querySelector('ul').addEventListener('click', () => { set(false); trigger.focus(); });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); trigger.focus(); } });
+  root.addEventListener('focusout', e => { if (e.relatedTarget && !root.contains(e.relatedTarget)) set(false); });
+  document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) set(false); });
+}
+
+// 8. Search expand
+function expandSearch(form) {
+  const [btn, input] = [form.querySelector('button'), form.querySelector('input')];
+  const set = open => { form.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => {
+    if (form.classList.contains('is-open') && input.value) return form.requestSubmit();
+    set(true); input.focus();
+  });
+  form.addEventListener('focusout', e => { if (!input.value && !form.contains(e.relatedTarget)) set(false); });
+  input.addEventListener('keydown', e => { if (e.key === 'Escape') { input.value = ''; btn.focus(); set(false); } });
+}
+
+// 9. Velocity tilt
+function velocityTilt(root, { max = 40, gain = .1, stiffness = 260, damping = 15 } = {}) {
+  const input = root.querySelector('input'), out = root.querySelector('output');
+  const at = () => (input.value - input.min) / (input.max - input.min);
+  let raf = 0, then, x = at(), v = 0, deg = 0, spin = 0;
+  const paint = () => { root.style.setProperty('--at', at()); out.textContent = input.value; };
+  const tick = now => {
+    const dt = then ? Math.min((now - then) / 1000, 1 / 30) : 1 / 60; then = now;
+    const next = at() * input.offsetWidth;
+    v += ((next - x) / dt - v) * .3; x = next;                     // smoothed px per second
+    const target = Math.max(-max, Math.min(max, -v * gain));       // lean back, away from travel
+    spin += ((target - deg) * stiffness - spin * damping) * dt; deg += spin * dt;
+    const rest = Math.abs(v) < 1 && Math.abs(deg) < .1 && Math.abs(spin) < 1;
+    root.style.setProperty('--deg', (rest ? 0 : deg) + 'deg');
+    raf = rest ? 0 : requestAnimationFrame(tick);
+  };
+  input.addEventListener('input', () => { paint();
+    if (!raf && !calm.matches) { then = 0; raf = requestAnimationFrame(tick); } });
+  x *= input.offsetWidth; paint();
+}
+
+// 10. Liquid heart
+const toggleHeart = b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.ariaPressed !== 'true'));
+
+
+const $ = s => document.querySelector(s);
+holdToConfirm($('.hold'), () => setTimeout(() => $('.hold').classList.remove('is-done'), 1200));
+magnetic($('.magnet')); pillTabs($('.tabs')); originMenu($('.menu')); expandSearch($('.search')); velocityTilt($('.tilt')); toggleHeart($('.heart'));
+$('.search').addEventListener('submit', e => e.preventDefault());
+buttonToProgress($('.morph'), async report => { for (let v = 0; v <= 100; v += 4) { report(v); await new Promise(r => setTimeout(r, 60)); } });
+const load = () => { $('.handoff').setAttribute('aria-busy', 'true'); setTimeout(() => handoff($('.handoff')), 2000); };
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow').checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (!a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+load(); $('.again').addEventListener('click', load);
+</script></body></html>
