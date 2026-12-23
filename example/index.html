@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halo lamp · Example · UI shelf</title>
+<!-- One small product page built from six entries in the catalogue. Open this file in a browser; there is nothing to install. -->
+<style>
+/* 1. The shared setup. Change the colours here. */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* 2. The entries, copied as they are */
+/* N2 Sticky header shrink */
+.shrink { position: sticky; top: -40px; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 96px; margin: 0; padding: 40px 16px 0;
+  background: #fff; color: var(--ink); border-bottom: 1px solid #0002; }      /* 96 px tall, 56 of them stay on screen */
+.shrink a { color: inherit; text-decoration: none; }
+.shrink nav a { margin-left: 16px; }
+.shrink .logo { font-size: 20px; font-weight: 700; transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .shrink > * { animation: header-row linear both; animation-timeline: scroll(); animation-range: 0 40px; }
+    .shrink .logo { animation-name: header-logo; }
+  }
+}
+@keyframes header-row { from { translate: 0 -20px; } }
+@keyframes header-logo { from { translate: 0 -20px; scale: 1.5; } }
+html { scroll-padding-top: 72px; }      /* links to a heading, and keyboard focus, stop below the header */
+
+/* S6 Badge pop */
+.badged { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: var(--muted); color: var(--ink); }
+.badged span { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; background: #c62f26; color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; }
+.badged span[hidden] { display: none; }
+
+/* F6 Obvious selected state */
+.options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.options label { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.options input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1px solid var(--line); border-radius: 50%; }
+.options input:checked { border-color: var(--ink); background: var(--ink); }
+.options input:checked::before { content: "✓"; color: #fff; font-size: 14px; line-height: 1; }
+.options label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
+.options label:has(:focus-visible) { outline: 3px solid #4c6fff; outline-offset: 2px; }
+
+/* B11 Button morph */
+.loads { position: relative; width: 100%; max-width: 280px; height: 48px; }      /* keeps its place while the button shrinks */
+.loads button { position: relative; display: block; width: 100%; height: 100%; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 99px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: width .35s var(--ease-edge), background .25s; }
+.loads button span { transition: opacity .2s .15s; }
+.loads button::after { content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; border: 3px solid #fff5; border-top-color: #fff; border-radius: 50%; opacity: 0; transition: opacity .15s; }
+.loads[data-state="busy"] button { width: 48px; }
+.loads[data-state="busy"] button span { opacity: 0; transition: opacity .1s; }
+.loads[data-state="busy"] button::after { opacity: 1; animation: load-turn .8s linear infinite; }
+.loads[data-state="done"] button { background: var(--ok); }
+.loads[data-state="done"] button span::before { content: "✓ " / ""; }
+.loads .says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes load-turn { to { rotate: 1turn; } }
+
+/* N6 Accordion glide */
+.accordion { width: 100%; interpolate-size: allow-keywords; }
+.accordion details { border-bottom: 1px solid #0002; }
+.accordion summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s var(--ease-edge); }
+.accordion [open] summary::after { rotate: 225deg; }
+.accordion p { margin: 0; padding-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .accordion details::details-content { height: 0; overflow: clip; transition: height .3s var(--ease-edge), content-visibility .3s allow-discrete; }
+  .accordion [open]::details-content { height: auto; }
+}
+
+/* F4 Errors explain the fix */
+[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.error { margin: 4px 0 0; min-height: 1.5em; color: var(--danger); font-size: 14px; }
+
+/* 3. This page only */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #fff; }
+button { font: inherit; cursor: pointer; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px 48px; max-width: 1040px; margin: auto; padding: 32px 16px 64px; }
+h1 { margin: 0; font-size: 36px; line-height: 1.1; } h2 { margin: 0 0 8px; font-size: 22px; }
+.photo svg { display: block; width: 100%; border-radius: 16px; background: var(--soft); }
+.buy { display: grid; gap: 20px; align-content: center; } .buy p { margin: 0; } .price { font-size: 24px; font-weight: 700; }
+.options legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.shrink .badged { width: 44px; height: 44px; border-radius: 12px; } .shrink .badged span { min-width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
+.signup { max-width: 380px; } .signup label { font-weight: 600; } .signup input { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.signup [aria-invalid="true"] { border-color: var(--danger); } .signup button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; }
+.used { grid-column: 1 / -1; padding: 20px; border-radius: 16px; background: var(--surface); } .used ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 24px; margin: 0; padding: 0; list-style: none; } .used a { color: inherit; font-weight: 700; }
+:focus-visible { outline: 3px solid #1f3fd6; outline-offset: 2px; }
+</style></head><body>
+<header class="fx shrink"><a class="logo" href="#top">Lumen</a><button class="fx badged" type="button" aria-label="Cart, empty"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span hidden>0</span></button></header>
+<main id="top">
+  <div class="photo"><svg viewBox="0 0 200 200" role="img" aria-label="Halo lamp in sand"><path d="M100 88v76" stroke="#222" stroke-width="5"/><ellipse cx="100" cy="166" rx="30" ry="6" fill="#222"/><path d="M60 92a40 40 0 0 1 80 0z" fill="#e0a458"/></svg></div>
+  <section class="buy">
+    <h1>Halo lamp</h1>
+    <p>Hand-blown glass with a warm light. Made up for this example.</p>
+    <p class="price">$129</p>
+    <fieldset class="options"><legend>Choose a size</legend>
+      <label><input type="radio" name="size" value="small">Small, 24 cm</label>
+      <label><input type="radio" name="size" value="medium" checked>Medium, 32 cm</label>
+      <label><input type="radio" name="size" value="large">Large, 45 cm</label>
+    </fieldset>
+    <div class="fx loads">
+      <button type="button"><span>Add to cart</span></button>
+      <span class="says" role="status"></span>
+    </div>
+  </section>
+  <section><h2>Questions</h2>
+<div class="fx accordion">
+  <details><summary>How long does delivery take?</summary><p>Two to four working days. You get a link to follow the parcel.</p></details>
+  <details><summary>Can I return an order?</summary><p>Yes, within 30 days. The label is in the box.</p></details>
+  <details><summary>Do you ship abroad?</summary><p>Yes, to all of Europe.</p></details>
+</div>
+  </section>
+  <section><h2>News, once a month</h2>
+<form class="signup">
+  <label for="mail">Email</label>
+  <input id="mail" name="mail" type="email" autocomplete="email" pattern=".+@.+\..+" required aria-describedby="mail-error">
+  <p class="error" id="mail-error" role="alert"></p>
+  <button>Sign up</button>
+</form>
+    <p id="thanks" role="status"></p>
+  </section>
+  <section class="used"><h2>What this page uses</h2><ul>
+    <li><a href="../navigation/demo.html#n2">N2 Sticky header shrink</a><br>The header shrinks when you scroll</li>
+    <li><a href="../status/demo.html#s6">S6 Badge pop</a><br>The cart count pops</li>
+    <li><a href="../forms/demo.html#f6">F6 Obvious selected state</a><br>The chosen size has a border and a tick</li>
+    <li><a href="../buttons/demo.html#b11">B11 Button morph</a><br>The button shows that it is working</li>
+    <li><a href="../navigation/demo.html#n6">N6 Accordion glide</a><br>Questions slide open</li>
+    <li><a href="../forms/demo.html#f4">F4 Errors explain the fix</a><br>Errors say how to fix them</li>
+  </ul></section>
+</main>
+<script>
+// 1. The shared setup
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// 2. The entries, copied as they are
+// S6 Badge pop
+// label turns a number into the button's name, such as n => n ? `Cart, ${n} items` : 'Cart, empty'
+function setBadge(btn, n, label) {
+  const badge = btn.querySelector('span'), before = +btn.dataset.n || 0;
+  btn.dataset.n = n; badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n; btn.setAttribute('aria-label', label(n));
+  if (n > before && !calm.matches) badge.animate({ scale: [before ? .6 : 0, 1] }, { duration: 400, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+}
+
+// B11 Button morph
+// work() returns a promise. The result is true when it went well.
+async function loadInside(box, work, { busy = 'Adding…', done = 'Added to cart', failed = 'Couldn’t add it. Try again', rest = 2500 } = {}) {
+  if (box.dataset.state === 'busy') return false;                       // a second press changes nothing
+  const label = box.querySelector('button span'), says = box.querySelector('.says'), first = box.dataset.label ??= label.textContent;
+  const show = (state, text) => { box.dataset.state = state; label.textContent = text || first; says.textContent = text; };
+  clearTimeout(box.timer); box.dataset.state = 'busy'; says.textContent = busy;
+  try { await Promise.all([work(), new Promise(r => setTimeout(r, 600))]); }
+  catch { show('failed', failed); return false; }
+  show('done', done); box.timer = setTimeout(() => show('idle', ''), rest);
+  return true;
+}
+
+// F4 Errors explain the fix
+// messages: { mail: { valueMissing: '…', patternMismatch: '…' } }, keys from the browser's ValidityState
+function explainErrors(form, messages) {
+  const fields = [...form.querySelectorAll('input[aria-describedby]')];
+  const check = input => {
+    const mine = messages[input.name] ?? {}, why = Object.keys(mine).find(k => input.validity[k]);
+    const text = input.validity.valid ? '' : mine[why] ?? input.validationMessage;
+    document.getElementById(input.getAttribute('aria-describedby')).textContent = text;
+    input.setAttribute('aria-invalid', String(!!text));
+    return !text;
+  };
+  form.noValidate = true;                                       // our words instead of the browser's bubble
+  fields.forEach(f => {
+    f.addEventListener('blur', () => f.value && check(f));
+    f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && check(f));
+  });
+  form.addEventListener('submit', e => {
+    const wrong = fields.filter(f => !check(f));
+    if (wrong.length) { e.preventDefault(); wrong[0].focus(); }
+  });
+}
+
+// 3. This page only. Nothing is sent anywhere: swap the pretend request for your own.
+const $ = s => document.querySelector(s), pretend = () => new Promise(done => setTimeout(done, 900));
+let inCart = 0;
+$('.loads button').addEventListener('click', () => loadInside($('.loads'), async () => {
+  await pretend();
+  setBadge($('.badged'), ++inCart, n => n === 1 ? 'Cart, 1 item' : `Cart, ${n} items`);
+}));
+explainErrors($('.signup'), { mail: { valueMissing: 'Enter your email, like name@example.com', typeMismatch: 'Enter a valid email, like name@example.com', patternMismatch: 'Enter a valid email, like name@example.com' } });
+$('.signup').addEventListener('submit', e => {
+  if (e.defaultPrevented) return;      // something needs fixing first
+  e.preventDefault(); $('#thanks').textContent = 'Thank you! This is an example, so nothing was sent.'; e.target.reset();
+});
+</script></body></html>

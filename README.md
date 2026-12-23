@@ -2,6 +2,31 @@
 
 85 ready-made ideas for better websites, apps and shops, sorted by where you use them. Each one says when to use it and when not to, and comes with a prompt for an AI tool. Most have tested code, and all of them can be tried in a demo.
 
+## See it in action
+
+**With Docker,** nothing to download or install first:
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/pernemark/ui-shelf
+```
+
+Then open <http://localhost:8080>. Stop it with Ctrl+C. If port 8080 is taken, use `-p 3000:8080` and open port 3000 instead. To get a newer version later, run `docker pull ghcr.io/pernemark/ui-shelf` first.
+
+**Without Docker,** clone the repo and open a file. There is nothing to build:
+
+```bash
+git clone https://github.com/pernemark/ui-shelf.git
+```
+
+- `index.html` is the whole catalogue, with a search box and a demo of every entry.
+- `example/index.html` is one small product page that uses six of them together. Copy it as a start for your own page.
+
+**To change something and see it in Docker,** build it yourself from the cloned folder:
+
+```bash
+docker build -t ui-shelf . && docker run --rm -p 8080:8080 ui-shelf
+```
+
 ## Categories
 
 | | Category | For | Entries | Try it |
@@ -15,8 +40,6 @@
 | S | [Status and feedback](status/README.md) | Telling people what is going on: loading, saved, empty, removed, done. | 8 | [demo](status/demo.html) |
 | P | [Promo pages](promo/README.md) | Home pages and campaigns that may show off a little. Use one per screen. | 6 | [demo](promo/demo.html) |
 | W | [Webshop](webshop/README.md) | The product list, a closer look, the wishlist and the cart: features that make choosing and buying easier. | 15 | [demo](webshop/demo.html) |
-
-To browse everything in one place, download the repo and open [index.html](index.html). It has a search box, and every entry links to its demo.
 
 ## How to use it
 
