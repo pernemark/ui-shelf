@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UX basics: thirteen tips, before and after</title>
+<style>
+/* Demo page only */
+* { box-sizing: border-box; } body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #0b0a10; background: #f6f5f8; } a { color: #2f4bd8; }
+.intro, main { max-width: 1200px; margin: auto; padding: 24px 16px; } .intro { padding-bottom: 0; } h1 { margin: 0; line-height: 1.2; } main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); grid-auto-flow: dense; align-items: start; gap: 16px; }
+.tip { min-width: 0; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #0001; } .tip h2 { margin: 0; font-size: 18px; } .tip h2 + p { margin: 2px 0 12px; color: #5d5b66; } .wide { grid-column: 1 / -1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .half { min-width: 0; padding: 12px; border-radius: 12px; background: #f6f5f8; } .half > i { display: block; margin-bottom: 8px; font-size: 12px; font-style: normal; font-weight: 700; color: #0f7a4f; } .half.old > i { color: #b3261e; }
+.wide .pair { grid-template-columns: 1fr; } @media (max-width: 460px) { .pair { grid-template-columns: 1fr; } }
+.half button { font: inherit; cursor: pointer; } .half label { display: block; font-weight: 600; } .half :focus-visible { outline: 3px solid #4c6fff; outline-offset: 2px; }
+.half input:not([type=checkbox], [type=radio]) { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; font: inherit; } .half input[type=checkbox] { width: 20px; height: 20px; vertical-align: -4px; }
+.plain, .signup button, .bad button, .go, .go0 { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #0b0a10; color: #fff; font-weight: 600; } .red { background: #b3261e; } .close { display: flex; gap: 6px; justify-content: flex-end; } .go0 { background: #edebf0; color: #a9a7b0; }
+.phone { height: 250px; overflow: auto; border-radius: 12px; background: #fff; display: flex; flex-direction: column; } .steps { padding: 12px; } .steps p { margin: 4px 0; } .phone .plain { margin: 0 12px; align-self: flex-start; } .phone .cta-bar { margin-top: auto; }
+.list { height: 180px; overflow: auto; border-radius: 10px; background: #fff; } .list button { display: block; width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid #0001; background: none; text-align: left; } .item { height: 180px; } .item button { min-height: 44px; }
+progress { width: 100%; accent-color: #0f7a4f; } .faint button { display: block; width: 100%; min-height: 44px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 10px; background: #fff; text-align: left; padding: 0 12px; } .faint .on { background: #f1f0f4; } .options label { background: #fff; } .options label:not(:has(:checked)) { font-weight: 400; } .menu3 summary::after { content: " ▾"; }
+.nothing { text-align: center; color: #8a8892; padding: 30px 0; } .empty { text-align: center; } .empty p { margin: 4px 0 8px; } .empty a { display: inline-block; padding: 8px 14px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px #0002; color: inherit; font-weight: 600; text-decoration: none; }
+.long { font-size: 14px; line-height: 1.3; } #why { margin: 6px 0 0; min-height: 1.5em; color: #5d5b66; font-size: 14px; } .go, .go0 { margin-top: 10px; }
+.icon-only { width: 24px; height: 24px; padding: 0; border: 0; background: none; } .hit { display: block; margin: 16px; } .icon-only, .icon-button::after { outline: 1px dashed #4c6fff; }
+.menu8, .menu3 { border-radius: 10px; background: #fff; overflow: hidden; } .menu8 button, .menu3 button, .menu3 summary { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; background: none; text-align: left; cursor: pointer; } .menu8 button { min-height: 30px; padding: 3px 12px; }
+.like { min-height: 44px; padding: 0 16px; border: 1px solid #0003; border-radius: 99px; background: #fff; } .like[aria-pressed=true] { color: #b3261e; font-weight: 700; } .note { min-height: 1.5em; margin: 6px 0; font-size: 14px; } .half .fail { font-weight: 400; font-size: 14px; }
+
+/* The code from the README */
+:root { --ink: #0b0a10; --line: #8a8892; --soft: #edebf0; --danger: #b3261e; --ok: #0f7a4f; }
+
+.cta-bar { position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #0001; }
+.cta-bar button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; }
+
+[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.error { margin: 4px 0 0; min-height: 1.5em; color: var(--danger); font-size: 14px; }
+
+.options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.options label { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.options input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1px solid var(--line); border-radius: 50%; }
+.options input:checked { border-color: var(--ink); background: var(--ink); }
+.options input:checked::before { content: "✓"; color: #fff; font-size: 14px; line-height: 1; }
+.options label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
+.options label:has(:focus-visible) { outline: 3px solid #4c6fff; outline-offset: 2px; }
+
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.actions button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; font: inherit; font-weight: 600; }
+.actions .save { background: var(--ink); color: #fff; }
+.actions .delete { padding: 0 8px; background: none; color: var(--danger); }
+
+.go[aria-disabled="true"] { background: var(--soft); color: #5d5b66; cursor: not-allowed; }
+
+.prose { max-width: 65ch; line-height: 1.6; }
+
+.icon-button { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+.icon-button::after { content: ""; position: absolute; inset: -10px; }      /* 24 px to look at, 44 px to hit */
+</style></head><body>
+<header class="intro"><h1>UX basics</h1><p>Thirteen small things, before and after. Try both sides. <a href="README.md">Read the playbook</a></p></header>
+<main>
+<section class="tip" id="t1"><h2>1. Main button in one spot</h2><p>Press Continue a few times without moving the pointer.</p><div class="pair"><div class="half old"><i>Before</i><div class="phone"><div class="steps"><b>Address</b><p>Where should we send it?</p></div><button class="plain next" type="button">Continue</button></div></div><div class="half"><i>After</i><div class="phone"><div class="steps"><b>Address</b><p>Where should we send it?</p></div><div class="cta-bar"><button class="next" type="button">Continue</button></div></div></div></div></section>
+<section class="tip" id="t2"><h2>2. Labels above inputs</h2><p>Type something, then ask yourself what the field was for.</p><div class="pair"><div class="half old"><i>Before</i><input type="email" placeholder="Email"><br><br><input placeholder="Promo code"></div><div class="half"><i>After</i><label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required><label for="promo">Promo code</label>
+<input id="promo"></div></div></section>
+<section class="tip" id="t3"><h2>3. Errors explain the fix</h2><p>Type “sam@example” and press Sign up.</p><div class="pair"><div class="half old"><i>Before</i><form class="bad" novalidate><label for="mail0">Email</label><input id="mail0" type="email"><p class="error"></p><button>Sign up</button></form></div><div class="half"><i>After</i><form class="signup">
+  <label for="mail">Email</label>
+  <input id="mail" name="mail" type="email" autocomplete="email" pattern=".+@.+\..+" required aria-describedby="mail-error">
+  <p class="error" id="mail-error" role="alert"></p>
+  <button>Sign up</button>
+</form></div></div></section>
+<section class="tip" id="t4"><h2>4. Keep the scroll position</h2><p>Scroll down, open an item, go back.</p><div class="pair"><div class="half old"><i>Before</i><div class="list" tabindex="0"><button type="button">Item 1</button><button type="button">Item 2</button><button type="button">Item 3</button><button type="button">Item 4</button><button type="button">Item 5</button><button type="button">Item 6</button><button type="button">Item 7</button><button type="button">Item 8</button><button type="button">Item 9</button><button type="button">Item 10</button><button type="button">Item 11</button><button type="button">Item 12</button><button type="button">Item 13</button><button type="button">Item 14</button><button type="button">Item 15</button><button type="button">Item 16</button><button type="button">Item 17</button><button type="button">Item 18</button><button type="button">Item 19</button><button type="button">Item 20</button><button type="button">Item 21</button><button type="button">Item 22</button><button type="button">Item 23</button><button type="button">Item 24</button><button type="button">Item 25</button><button type="button">Item 26</button><button type="button">Item 27</button><button type="button">Item 28</button><button type="button">Item 29</button><button type="button">Item 30</button></div><div class="item" hidden><p></p><button type="button">← Back</button></div></div><div class="half"><i>After</i><div class="list" tabindex="0"><button type="button">Item 1</button><button type="button">Item 2</button><button type="button">Item 3</button><button type="button">Item 4</button><button type="button">Item 5</button><button type="button">Item 6</button><button type="button">Item 7</button><button type="button">Item 8</button><button type="button">Item 9</button><button type="button">Item 10</button><button type="button">Item 11</button><button type="button">Item 12</button><button type="button">Item 13</button><button type="button">Item 14</button><button type="button">Item 15</button><button type="button">Item 16</button><button type="button">Item 17</button><button type="button">Item 18</button><button type="button">Item 19</button><button type="button">Item 20</button><button type="button">Item 21</button><button type="button">Item 22</button><button type="button">Item 23</button><button type="button">Item 24</button><button type="button">Item 25</button><button type="button">Item 26</button><button type="button">Item 27</button><button type="button">Item 28</button><button type="button">Item 29</button><button type="button">Item 30</button></div><div class="item" hidden><p></p><button type="button">← Back</button></div></div></div></section>
+<section class="tip" id="t5"><h2>5. Show progress</h2><p>How much is left?</p><div class="pair"><div class="half old"><i>Before</i><b>Payment</b><p>Card number</p><input aria-label="Card number"></div><div class="half"><i>After</i><p id="step">Step 2 of 3: Payment</p>
+<progress value="2" max="3" aria-labelledby="step"></progress><p>Card number</p><input aria-label="Card number"></div></div></section>
+<section class="tip" id="t6"><h2>6. Obvious selected state</h2><p>Which plan is chosen?</p><div class="pair"><div class="half old"><i>Before</i><div class="faint"><button type="button">Monthly</button><button type="button" class="on">Every 2 weeks</button><button type="button">One time</button></div></div><div class="half"><i>After</i><fieldset class="options"><legend>Choose a plan</legend>
+  <label><input type="radio" name="plan" value="month">Monthly</label>
+  <label><input type="radio" name="plan" value="weeks" checked>Every 2 weeks</label>
+  <label><input type="radio" name="plan" value="once">One time</label>
+</fieldset></div></div></section>
+<section class="tip" id="t7"><h2>7. Separate destructive actions</h2><p>Which one is easier to hit by mistake?</p><div class="pair"><div class="half old"><i>Before</i><div class="close"><button class="plain red" type="button">Delete</button><button class="plain" type="button">Save</button></div></div><div class="half"><i>After</i><div class="actions"><button class="delete" type="button">Delete</button><button class="save">Save</button></div></div></div></section>
+<section class="tip" id="t8"><h2>8. Empty states teach</h2><p>A search with no matches.</p><div class="pair"><div class="half old"><i>Before</i><p class="nothing">No results</p></div><div class="half"><i>After</i><div class="empty" role="status">
+  <b>No matches for “vegan cookies”</b>
+  <p>Try a shorter search, or browse:</p>
+  <a href="/snacks">Snacks</a> <a href="/best-sellers">Best sellers</a>
+</div></div></div></section>
+<section class="tip" id="t9"><h2>9. Explain disabled buttons</h2><p>Press Continue, or reach it with Tab.</p><div class="pair"><div class="half old"><i>Before</i><label><input type="checkbox" id="terms0"> I agree to the terms</label><button class="go0" disabled>Continue</button></div><div class="half"><i>After</i><label><input type="checkbox" id="terms"> I agree to the terms</label>
+<button class="go" aria-describedby="why">Continue</button>
+<p id="why" role="status"></p></div></div></section>
+<section class="tip wide" id="t10"><h2>10. Readable line length</h2><p>Read both. Best seen on a wide screen.</p><div class="pair"><div class="half old"><i>Before</i><p class="long">Your first order ships within two business days. You can pause it, skip a month or change it at any time from your account page. Changes made before nine in the evening count for the next delivery. If you are going away, skip a month instead of cancelling, and you keep both your price and your place.</p></div><div class="half"><i>After</i><p class="prose">Your first order ships within two business days. You can pause it, skip a month or change it at any time from your account page. Changes made before nine in the evening count for the next delivery. If you are going away, skip a month instead of cancelling, and you keep both your price and your place.</p></div></div></section>
+<section class="tip" id="t11"><h2>11. Fitts’s law</h2><p>Aim just beside each cross. The dashed line shows what counts as a hit.</p><div class="pair"><div class="half old"><i>Before</i><button class="icon-only hit" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p class="note">Hits: <b>0</b></p></div><div class="half"><i>After</i><button class="icon-button hit" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p class="note">Hits: <b>0</b></p></div></div></section>
+<section class="tip" id="t12"><h2>12. Hick’s law</h2><p>Find Export.</p><div class="pair"><div class="half old"><i>Before</i><div class="menu8"><button type="button">Duplicate</button><button type="button">Rename</button><button type="button">Move to…</button><button type="button">Share</button><button type="button">Export</button><button type="button">Archive</button><button type="button">Pin</button><button type="button">Copy link</button></div></div><div class="half"><i>After</i><div class="menu3">
+  <button>Share</button><button>Export</button>
+  <details><summary>More</summary><button>Duplicate</button><button>Rename</button><button>Move to…</button><button>Archive</button></details>
+</div></div></div></section>
+<section class="tip" id="t13"><h2>13. Doherty threshold</h2><p>The pretend server takes one second. Press both hearts.</p><div class="pair"><div class="half old"><i>Before</i><button class="like" type="button" aria-pressed="false">♡ <span>128</span></button><p class="note" role="status"></p></div><div class="half"><i>After</i><button class="like" type="button" aria-pressed="false">♡ <span>128</span></button><p class="note" role="status"></p><label class="fail"><input type="checkbox"> Make the server fail</label></div></div></section>
+</main>
+<script>
+// messages: { mail: { valueMissing: '…', patternMismatch: '…' } }, keys from the browser's ValidityState
+function explainErrors(form, messages) {
+  const fields = [...form.querySelectorAll('input[aria-describedby]')];
+  const check = input => {
+    const mine = messages[input.name] ?? {}, why = Object.keys(mine).find(k => input.validity[k]);
+    const text = input.validity.valid ? '' : mine[why] ?? input.validationMessage;
+    document.getElementById(input.getAttribute('aria-describedby')).textContent = text;
+    input.setAttribute('aria-invalid', String(!!text));
+    return !text;
+  };
+  form.noValidate = true;                                       // our words instead of the browser's bubble
+  fields.forEach(f => {
+    f.addEventListener('blur', () => f.value && check(f));
+    f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && check(f));
+  });
+  form.addEventListener('submit', e => {
+    const wrong = fields.filter(f => !check(f));
+    if (wrong.length) { e.preventDefault(); wrong[0].focus(); }
+  });
+}
+
+// missing() returns the reason in words, or '' when all is well. field is where to send people.
+function explainDisabled(btn, missing, field) {
+  const why = document.getElementById(btn.getAttribute('aria-describedby'));
+  const update = () => { why.textContent = missing(); btn.setAttribute('aria-disabled', String(!!missing())); };
+  field.addEventListener('change', update);
+  btn.addEventListener('click', e => { if (missing()) { e.preventDefault(); field.focus(); } });
+  update();
+}
+
+async function optimistic({ apply, undo, send, failed }) {
+  apply();
+  try { await send(); } catch { undo(); failed(); }
+}
+
+// Demo wiring
+const both = (n, f) => document.querySelectorAll(`#t${n} .half`).forEach((h, i) => f(h, i));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const STEPS = [['Address', 'Where should we send it?'], ['Delivery', 'Home delivery takes two days. Pick-up takes three. Evening delivery is possible in larger towns.'], ['Payment', 'Card or invoice.']];
+both(1, h => { let n = 0; h.querySelector('.next').addEventListener('click', () => { n = (n + 1) % 3; h.querySelector('.steps b').textContent = STEPS[n][0]; h.querySelector('.steps p').textContent = STEPS[n][1]; }); });
+explainErrors(document.querySelector('.signup'), { mail: { valueMissing: 'Enter your email, like name@example.com', typeMismatch: 'Enter a valid email, like name@example.com', patternMismatch: 'Enter a valid email, like name@example.com' } });
+document.querySelector('.bad').addEventListener('submit', e => { e.preventDefault(); e.target.querySelector('.error').textContent = 'Invalid input'; });
+document.querySelector('.signup').addEventListener('submit', e => { if (!e.defaultPrevented) { e.preventDefault(); e.target.querySelector('button').textContent = 'Signed up'; } });
+both(4, (h, after) => { const list = h.querySelector('.list'), item = h.querySelector('.item'); let y = 0;      // acted out inside the card; the README code is for whole pages
+  list.addEventListener('click', e => { if (!e.target.matches('button')) return; y = list.scrollTop; item.querySelector('p').textContent = e.target.textContent; list.hidden = true; item.hidden = false; item.querySelector('button').focus(); });
+  item.querySelector('button').addEventListener('click', () => { item.hidden = true; list.hidden = false; list.scrollTop = after ? y : 0; }); });
+document.querySelectorAll('.faint button').forEach(b => b.addEventListener('click', () => { document.querySelector('.faint .on').classList.remove('on'); b.classList.add('on'); }));
+document.querySelectorAll('.empty a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+explainDisabled(document.querySelector('.go'), () => terms.checked ? '' : 'Accept the terms to continue', terms);
+terms0.addEventListener('change', () => { document.querySelector('.go0').disabled = !terms0.checked; });
+document.querySelectorAll('.hit').forEach(b => b.addEventListener('click', () => { const n = b.nextElementSibling.querySelector('b'); n.textContent = +n.textContent + 1; }));
+both(13, (h, after) => { const b = h.querySelector('.like'), note = h.querySelector('.note'); let busy = false;
+  const set = on => { b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? '♥ ' : '♡ '; b.querySelector('span').textContent = on ? 129 : 128; };
+  b.addEventListener('click', async () => { if (busy) return; busy = true; note.textContent = ''; const was = b.getAttribute('aria-pressed') === 'true';
+    if (after) await optimistic({ apply: () => set(!was), undo: () => set(was), failed: () => { note.textContent = 'Couldn’t save that. Please try again.'; }, send: async () => { await wait(1000); if (h.querySelector('.fail input').checked) throw new Error(); } });
+    else { await wait(1000); set(!was); }
+    busy = false; }); });
+</script></body></html>
