@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Webshop collection page: live demo</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Webshop · UI catalogue</title>
 <style>
 /* Demo page only */
 * { box-sizing: border-box; } body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #0b0a10; background: #f6f5f8; } a { color: #2f4bd8; } body { background: #fff; }
-.demo-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: #0b0a10; color: #fff; font-size: 14px; } .demo-top a { color: #fff; }
-.demo-top b { white-space: nowrap; }
+body { --tab: #c2410c; }
+.demo-top { background: var(--tab); color: #fff; font-size: 14px; } .demo-top a { color: #fff; } .demo-top > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: #0b0a10; } .demo-top b { white-space: nowrap; }
+.tabsrow { display: flex; gap: 4px; max-width: 1240px; margin: auto; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: none; } .tabsrow a { flex: none; padding: 8px 12px; border-radius: 8px 8px 0 0; font-weight: 600; text-decoration: none; white-space: nowrap; } .tabsrow a:hover { background: #ffffff26; } .demo-top .tabsrow [aria-current] { background: #0b0a10; }
 
 /* The code from the README */
 .shop { --ink: #0b0a10; --muted: #5d5b66; --soft: #efedf3; --sale: #b3261e; max-width: 1200px; margin: auto; padding: 0 16px 96px; color: var(--ink); }
@@ -83,7 +84,7 @@ a.add { background: var(--soft); color: var(--ink); }
 .sheet .show { position: sticky; bottom: 0; min-height: 48px; margin-top: auto; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .shop * { transition-duration: .01ms !important; } }
 </style></head><body>
-<header class="demo-top"><span>Demo shop. Products, prices and ratings are made up. <a href="README.md">Read the playbook</a></span><b>Cart: <span id="cart">0</span></b></header>
+<header class="demo-top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html" aria-current="page">Webshop</a></nav><div><span>Demo shop with W1 to W10. Products, prices and ratings are made up. <a href="README.md">Prompts and code</a></span><b>Cart: <span id="cart">0</span></b></div></header>
 <main class="shop">
   <h1>All lamps</h1>
   <div class="tools">

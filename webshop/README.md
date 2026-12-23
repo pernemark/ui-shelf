@@ -1,41 +1,133 @@
-# Webshop collection page playbook
+# Webshop
 
-A collection page is the grid of products in a shop: a category, a sale or a search result. These ten upgrades help shoppers choose faster and with fewer page loads. They matter most in busy periods such as Black Friday, but they work all year.
+Ten features for the page where people choose: a category, a sale or a search result. They matter most in busy periods such as Black Friday, but they work all year.
 
-[demo.html](demo.html) is one small shop page with all ten working together (download it and open it in a browser, and try it at phone width). For forms and general usability, see the [UX basics playbook](../ux-basics/README.md).
+**[Try the shop in demo.html](demo.html)**: one small shop page with all ten working together (download it and open it in a browser, also at phone width). [Whole catalogue](../README.md)
 
-## The ten upgrades
+## In this section
 
-| # | Upgrade | What shoppers get | Get it right | Effort |
+| | Entry | Do, or use when | Don’t, or skip when | Type |
 | --- | --- | --- | --- | --- |
-| 1 | Quick add | Into the cart straight from the grid | Needs a size first? Say “Choose size” instead | Medium |
-| 2 | Star ratings | Proof that others like it | Real reviews only, always with the number of reviews | Small |
-| 3 | Sale and bestseller badges | A reason to stop at a product | One badge per product, and it must be true | Small |
-| 4 | Colour swatches | Every colour without opening the product | Name each colour; change the picture and the price too | Medium |
-| 5 | Second image | The product in use | Hover with a mouse, swipe on a phone | Small |
-| 6 | Sticky filter and sort | No scrolling back up | One slim row, so the products keep the screen | Small |
-| 7 | Best sellers first | The proven picks at the top | Say that this is the order, and give new products a way in | Small |
-| 8 | Product count and Clear all | They know how much is left, and can start over in one tap | Show the count before the filters are applied, too | Small |
-| 9 | Obvious sale price | The deal at a glance | New price first and biggest, old price crossed out | Small |
-| 10 | Filter chips that stay | What they’re looking at, and one tap to undo it | Same sticky bar as 6 | Small |
+| W1 | [Quick add](#w1-quick-add) | A button on each card that adds to the cart | Guessing a size, or leaving the page | Feature |
+| W2 | [Star ratings](#w2-star-ratings) | The average with the number of reviews | Five grey stars when there are no reviews | Feature |
+| W3 | [Sale and bestseller badges](#w3-sale-and-bestseller-badges) | One true badge per product | A badge on everything | Feature |
+| W4 | [Colour swatches](#w4-colour-swatches) | Every colour on the card, with its name | Dots without names | Feature |
+| W5 | [Second image](#w5-second-image) | The product in use, on hover or swipe | Important facts only in that picture | Feature |
+| W6 | [Sticky filter and sort](#w6-sticky-filter-and-sort) | One slim row that stays at the top | A bar that eats half the phone screen | Feature |
+| W7 | [Best sellers first](#w7-best-sellers-first) | Sort by recent sales, and say so | An order nobody can explain | Feature |
+| W8 | [Product count and Clear all](#w8-product-count-and-clear-all) | How many match, and one tap to start over | Making people switch off filters one by one | Feature |
+| W9 | [Obvious sale price](#w9-obvious-sale-price) | New price first and biggest, old one crossed out | Two prices that look the same | Feature |
+| W10 | [Filter chips that stay](#w10-filter-chips-that-stay) | Active filters in view, each removable with one tap | Hiding them inside the filter panel | Feature |
 
 ### Where to start
 
-1. **2, 3, 7 and 9** mostly need data you already have. Begin here.
-2. **6, 8 and 10** are one piece of work: a single sticky bar.
-3. **1, 4 and 5** touch the cart, the product data and the photos, so plan more time.
+1. **W2, W3, W7 and W9** mostly need data you already have. Begin here.
+2. **W6, W8 and W10** are one piece of work: a single sticky bar.
+3. **W1, W4 and W5** touch the cart, the product data and the photos, so plan more time.
 
-## Limits worth keeping
+## The entries
 
-- **Quick add (1)** is for products with nothing left to choose, or where the swatch already made the choice. Never guess a size. Keep people on the page, say that it worked, and show a way to the checkout.
-- **Ratings (2)** without the number of reviews say little: 5.0 from two people isn’t 4.8 from 1,240. With no reviews, show nothing, not five grey stars.
-- **Badges (3)** stop working when everything has one. Base “Bestseller” on sales figures, not on what you want to sell.
-- **Swatches (4)** show about five, then “+3”. A colour that is sold out stays visible but is marked.
-- **Second image (5)** must never be the only place for important information. Load it late, so the page stays quick.
-- **Best sellers first (7)** feeds itself: what is on top sells more. Count sales over the last few weeks, not all time, and put new products in their own row or give them a badge.
-- **Filters (6, 8, 10)** belong in the page address. Then Back, reload and sharing a link all keep them.
+### W1. Quick add
 
-### Honest prices and reviews
+**Do:** a button on each card that adds to the cart. **Don’t:** guessing a size, or leaving the page. **Why:** one step less to the checkout.
+
+For products with nothing left to choose, or where the swatch already made the choice. If a size is missing, the button says “Choose size” and leads to the product. Say that it worked, and show a way to the checkout.
+
+```text
+Quick add on each card. If the product still needs a choice, link to it with "Choose size" instead. After adding: update the cart count, confirm in text, offer Checkout, and stay on the page.
+```
+
+### W2. Star ratings
+
+**Do:** the average with the number of reviews. **Don’t:** five grey stars when there are no reviews. **Why:** shoppers trust what others like.
+
+5.0 from two people isn’t 4.8 from 1,240, so always show how many. With no reviews, show nothing. Real reviews only: see [Honest prices and reviews](#honest-prices-and-reviews).
+
+```text
+Star rating with the average and the number of reviews. Nothing when there are no reviews.
+```
+
+### W3. Sale and bestseller badges
+
+**Do:** one true badge per product. **Don’t:** a badge on everything. **Why:** a reason to stop and look.
+
+Badges stop working when everything has one. Base “Bestseller” on sales figures, not on what you want to sell.
+
+```text
+At most one badge per card: sale first, then bestseller.
+```
+
+### W4. Colour swatches
+
+**Do:** every colour on the card, with its name. **Don’t:** dots without names. **Why:** people see their options without opening the product.
+
+Choosing a colour changes the picture and the price too. Show about five, then “+3”. A colour that is sold out stays visible but is marked.
+
+```text
+Colour swatches as radio buttons with colour names. Choosing one changes the picture, price and link.
+```
+
+### W5. Second image
+
+**Do:** the product in use, on hover or swipe. **Don’t:** important facts only in that picture. **Why:** people see it in action without leaving the page.
+
+Hover with a mouse, swipe on a phone. Load it late, so the page stays quick.
+
+```text
+A second picture on hover with a mouse and by swiping on touch, loaded lazily.
+```
+
+### W6. Sticky filter and sort
+
+**Do:** one slim row that stays at the top. **Don’t:** a bar that eats half the phone screen. **Why:** no scrolling back up.
+
+It shares one bar with [Filter chips that stay](#w10-filter-chips-that-stay). If the header sticks too, put the bar just below it: set its `top` to the header’s compact height, 56 px in [Sticky header shrink](../navigation/README.md#n2-sticky-header-shrink). On a phone, let only this bar stick.
+
+```text
+A slim bar with Filter and Sort that sticks to the top while scrolling.
+```
+
+### W7. Best sellers first
+
+**Do:** sort by recent sales, and say so. **Don’t:** an order nobody can explain. **Why:** the proven picks come first.
+
+This feeds itself: what is on top sells more. Count sales over the last few weeks, not all time, and put new products in their own row or give them a badge.
+
+```text
+Sort by best selling by default, based on recent sales, and show that in the sort control.
+```
+
+### W8. Product count and Clear all
+
+**Do:** how many match, and one tap to start over. **Don’t:** making people switch off filters one by one. **Why:** they know how much is left.
+
+Show the count before any filter is on, too. If nothing matches, say what to do: [Empty states teach](../status/README.md#s2-empty-states-teach).
+
+```text
+A product count that updates with the filters, and one Clear all button.
+```
+
+### W9. Obvious sale price
+
+**Do:** new price first and biggest, old one crossed out. **Don’t:** two prices that look the same. **Why:** the deal is clear at a glance.
+
+Write out the saving as well. The old price has to be honest: see [Honest prices and reviews](#honest-prices-and-reviews).
+
+```text
+Sale price first and largest, the earlier price crossed out next to it, then the saving. The earlier price is the lowest of the last 30 days.
+```
+
+### W10. Filter chips that stay
+
+**Do:** active filters in view, each removable with one tap. **Don’t:** hiding them inside the filter panel. **Why:** people see why they get these results.
+
+Keep filters and sorting in the page address. Then Back, reload and sharing a link all keep them.
+
+```text
+Active filters as chips in the same sticky bar, each removable with one tap.
+```
+
+## Honest prices and reviews
 
 This is not legal advice; check the rules where you sell.
 
@@ -45,23 +137,19 @@ This is not legal advice; check the rules where you sell.
 
 ## More that suits a shop
 
-The other playbooks have the rest, with code. The first one is already built into the demo here.
-
-| Where | What | Details |
+| Where | What | Entry |
 | --- | --- | --- |
-| Product grid | Cards glide to their new place when people filter or sort | [Filter reflow](../ui-transitions/README.md#21-filter-reflow) |
-| Product grid | Names and prices show before the pictures | [Text before pictures](../ux-basics/README.md#14-text-before-pictures) |
-| Every page | The header shrinks on scroll and leaves room for products | [Sticky header shrink](../ui-transitions/README.md#25-sticky-header-shrink) |
-| Every page | The cart count pops when something is added | [Badge pop](../ui-transitions/README.md#27-badge-pop) |
-| Product page, phone | Sizes or sharing in a sheet from the bottom | [Bottom sheet spring](../ui-transitions/README.md#23-bottom-sheet-spring) |
-| Product page | Delivery and returns in sections that open | [Accordion glide](../ui-transitions/README.md#26-accordion-glide) |
-| Product page | Tabs for details, sizes and reviews | [Underline sweep](../ui-transitions/README.md#30-underline-sweep) |
-| Comparing products | Only the rows that differ | [Show only the differences](../ux-basics/README.md#16-show-only-the-differences) |
-| Cart | Remove at once, with Undo | [Undo, don’t confirm](../ux-basics/README.md#15-undo-dont-confirm) |
-| Checkout | Optional fields marked, formats shown first | [Mark optional fields](../ux-basics/README.md#18-mark-optional-fields), [Show the format first](../ux-basics/README.md#20-show-the-format-first) |
-| Account | Password rules up front, codes that paste properly | [Password rules](../ux-basics/README.md#17-password-rules-up-front), [One-time code](../ui-transitions/README.md#29-one-time-code-hop) |
-
-If the header and the filter bar both stick, put the filter bar just below the header: set its `top` to the header’s compact height, 56 px. On a phone, let only the filter bar stick.
+| Product grid | Cards glide to their new place when people filter or sort. Already built into the demo | [Filter reflow](../lists/README.md#l3-filter-reflow) |
+| Product grid | Names and prices show before the pictures | [Text before pictures](../status/README.md#s1-text-before-pictures) |
+| Every page | The header shrinks on scroll and leaves room for products | [Sticky header shrink](../navigation/README.md#n2-sticky-header-shrink) |
+| Every page | The product flies to the cart and the count pops | [Move in arcs](../basics/README.md#r10-move-in-arcs), [Badge pop](../status/README.md#s6-badge-pop) |
+| Product page, phone | Sizes or sharing in a sheet from the bottom | [Bottom sheet spring](../menus/README.md#m6-bottom-sheet-spring) |
+| Product page | Delivery and returns in sections that open | [Accordion glide](../navigation/README.md#n6-accordion-glide) |
+| Product page | Tabs for details, sizes and reviews | [Underline sweep](../navigation/README.md#n4-underline-sweep) |
+| Comparing products | Only the rows that differ | [Show only the differences](../lists/README.md#l1-show-only-the-differences) |
+| Cart | Remove at once, with Undo | [Undo, don’t confirm](../status/README.md#s3-undo-dont-confirm) |
+| Checkout | Optional fields marked, formats shown first | [Mark optional fields](../forms/README.md#f2-mark-optional-fields), [Show the format first](../forms/README.md#f3-show-the-format-first) |
+| Account | Password rules up front, codes that paste properly | [Password rules up front](../forms/README.md#f5-password-rules-up-front), [One-time code](../forms/README.md#f10-one-time-code) |
 
 ## Prompt: upgrade a collection page
 
@@ -81,7 +169,7 @@ When the grid is filtered or sorted, let the cards that stay glide to their new 
 Keep filters and sorting in the URL. Everything works by keyboard, and count changes are announced to screen readers. All text goes in the translation files.
 ```
 
-## Code
+## The code for all ten
 
 Plain HTML, CSS and JavaScript with no library. In a real shop the server should render the first page of products, so it shows at once and search engines can read it; then use the script for changes.
 
@@ -280,23 +368,6 @@ function collection(root, products, { filters, sorts, add, locale = 'en', curren
 
 </details>
 
-## Brief to paste into a new shop project
-
-```text
-Collection page rules for this shop
-- Cards show: picture, name, rating with number of reviews, price, colours, quick add.
-- Quick add only when nothing is left to choose. Otherwise the button says what to choose.
-- At most one badge per card, and it is always true: sale first, then bestseller.
-- A second picture on hover or swipe shows the product in use.
-- Filter, sort and active filter chips share one slim bar that sticks to the top.
-- Default order is best selling, based on recent sales, and the page says so.
-- Always show the product count. One tap clears all filters, one tap removes one.
-- Sale price first and largest, earlier price crossed out, saving in words.
-  The earlier price is the lowest of the last 30 days.
-- Filters and sorting live in the URL.
-- Never invent ratings, review counts, stock levels or earlier prices.
-```
-
 ## Check before you ship
 
 - [ ] Add a product from the grid: the count goes up, a message confirms it, and you are still in the same place
@@ -308,11 +379,6 @@ Collection page rules for this shop
 - [ ] Filter down to nothing: the page says what to do
 - [ ] The first products show quickly on a slow phone connection
 
-## Source and limits
+---
 
-The ten upgrades come from “10 collection page upgrades (to make shopping easier)” (65 seconds), about Black Friday for online shops. The video doesn’t name its author.
-
-- **From the video:** the ten upgrades, the reasons shoppers like them and how each one looks. It shows no code and gives no figures for how much they help, so measure the effect in your own shop.
-- **Added here:** the gliding cards (from another video, see the transitions playbook), the order to do them in, the limits, the price and review rules, the prompt and the code.
-- **Tested:** in desktop Chromium with mouse, touch emulation and keyboard, and at phone width. Safari, Firefox, real phones and screen readers are untested. The script needs a browser from 2024 or later (`Object.groupBy`).
-- **Text in the code** is sample English. Move it to your translation files.
+[Basics](../basics/README.md) · [Buttons and actions](../buttons/README.md) · [Forms and settings](../forms/README.md) · [Navigation](../navigation/README.md) · [Menus and dialogs](../menus/README.md) · [Lists, cards and tables](../lists/README.md) · [Status and feedback](../status/README.md) · [Promo pages](../promo/README.md) · **Webshop**

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Menus and dialogs · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#a21caf}
+#m1 .stage{align-items:start}
+.half .pop{padding:10px 16px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #0001,0 8px 24px #0002}
+.wall{position:absolute;inset:34px 8px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wall i{border-radius:8px;background:#f3a77c}.wall i:nth-child(3n+2){background:#8aace6}.wall i:nth-child(3n){background:#bcc57f}.box{position:relative;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 8px 24px #0003;font-weight:600;visibility:hidden}.is-staged .box{visibility:visible}.is-staged .dim{position:absolute;inset:0;background:#0b0a1080;backdrop-filter:blur(4px);animation:dim .2s}
+.half .crisp{position:static;margin:0 -6px;border:0;padding:12px 10px;white-space:nowrap;border-radius:12px;color:inherit;background:#fff;box-shadow:0 0 0 1px #0001,0 8px 24px #0002}.half .crisp i{display:inline-block;margin:10px 4px 0 0;padding:4px 6px;border-radius:7px;background:#edebf0;font-style:normal;font-size:13px}.half .crisp i+i{margin-right:0;background:#c9362d;color:#fff}.old .crisp[open]{animation:jiggle .6s}@keyframes jiggle{0%{opacity:0;scale:.6}40%{opacity:1;scale:1.12}60%{scale:.94}80%{scale:1.03}}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* M1 Origin-aware menu */
+.menu { position: relative; display: inline-block; }
+.menu > button { border: 0; border-radius: 8px; padding: 8px 10px; background: #edebf0; }
+.menu ul { position: absolute; top: calc(100% + 8px); right: 0; width: 160px; margin: 0; padding: 6px; list-style: none; z-index: 5;
+  border-radius: 12px; background: #fff; box-shadow: 0 8px 28px #0002;
+  transform-origin: top right;                          /* the corner that touches the trigger */
+  scale: .78; opacity: 0; visibility: hidden;
+  transition: scale .18s var(--ease-edge), opacity .15s, visibility 0s .18s; }
+.menu li { opacity: 0; transition: opacity .1s; }
+.menu li button { width: 100%; padding: 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.menu li button:hover { background: #edebf0; }
+[aria-expanded="true"] + ul { scale: 1; opacity: 1; visibility: visible; transition: scale .28s var(--ease-out), opacity .12s; }
+[aria-expanded="true"] + ul li { opacity: 1; transition: opacity .16s calc(sibling-index() * 20ms); }
+
+/* M2 Quick dropdowns */
+/* Opens in 200 ms from 95%, leaves about 30% faster */
+.pop { --in: .2s; --out: .14s; --from: .95; transform-origin: top; scale: var(--from); opacity: 0; visibility: hidden;
+  transition: scale var(--out) var(--ease-edge), opacity var(--out), visibility 0s var(--out); }
+.pop.is-open { scale: 1; opacity: 1; visibility: visible; transition: scale var(--in) var(--ease-out), opacity var(--in); }
+
+/* M4 Stage the focus */
+/* Open with showModal(): the page behind steps back */
+.staged::backdrop { background: #0b0a1080; backdrop-filter: blur(4px); animation: dim .2s; }
+@keyframes dim { from { opacity: 0; } }
+
+/* M5 No bounce on everyday UI */
+/* A dialog arrives and stops */
+.crisp[open] { animation: crisp .2s var(--ease-out); }
+@keyframes crisp { from { opacity: 0; scale: .96; } }
+
+/* M6 Bottom sheet spring */
+.bottom-sheet { inset: auto 0 0; width: min(100%, 460px); max-width: none; max-height: 80dvh; margin: 0 auto; border: 0; border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: #fff; color: var(--ink); box-shadow: 0 60px 0 #fff;      /* fills the gap below while it overshoots */
+  translate: 0 calc(100% + 60px); transition: translate .22s var(--ease-edge), display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open] { translate: 0 0; transition: translate .6s linear(0, .55 15%, 1.05 40%, .99 65%, 1), display .6s allow-discrete, overlay .6s allow-discrete; }
+@starting-style { .bottom-sheet[open] { translate: 0 calc(100% + 60px); } }
+.bottom-sheet::backdrop { background: #0b0a1080; opacity: 0; transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .bottom-sheet[open]::backdrop { opacity: 0; } }
+.bottom-sheet h3 { margin: 0 0 8px; }
+.bottom-sheet button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; }
+.bottom-sheet form button { margin-top: 8px; background: var(--muted); text-align: center; font-weight: 600; }
+.open-sheet { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html" aria-current="page">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">M</b><h1>Menus and dialogs</h1><p>Things that open on top of the page and go away again. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><div class="cards motion">
+<section class="card21" id="m1"><h3><span>M1</span>Origin-aware menu<small>Everyday</small></h3><p>It grows out of the corner that touches the dots.</p><div class="stage"><div class="fx menu">
+  <button type="button" aria-expanded="false" aria-controls="more-menu" aria-label="More actions">•••</button>
+  <ul id="more-menu"><li><button>Rename</button></li><li><button>Duplicate</button></li><li><button>Share link</button></li><li><button>Delete</button></li></ul>
+</div>
+</div></section>
+<section class="card21" id="m2"><h3><span>M2</span>Quick dropdowns<small>Rule</small></h3><p>200 ms, not 700.</p><div class="pair"><div class="half old"><div class="fx pop" style="--in:.7s;--out:.7s">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 2">Play</button></section>
+<section class="card21" id="m3"><h3><span>M3</span>Popovers start at 95%<small>Rule</small></h3><p>Not from zero.</p><div class="pair"><div class="half old"><div class="fx pop" style="--from:0">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 4">Play</button></section>
+<section class="card21" id="m4"><h3><span>M4</span>Stage the focus<small>Rule</small></h3><p>The page behind steps back.</p><div class="pair"><div class="half old"><div class="wall"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="box">Rename project</div></div><div class="half"><div class="wall"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dim"></div><div class="box">Rename project</div></div></div><button class="again play" type="button" aria-label="Play tip 16">Play</button></section>
+<section class="card21" id="m5"><h3><span>M5</span>No bounce on everyday UI<small>Rule</small></h3><p>A delete dialog should not jiggle.</p><div class="pair"><div class="half old"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div><div class="half"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div></div><button class="again play" type="button" aria-label="Play tip 10">Play</button></section>
+<section class="card21" id="m6"><h3><span>M6</span>Bottom sheet spring<small>Everyday</small></h3><p>Open it. It overshoots a little, then settles.</p><div class="stage"><button class="open-sheet" type="button">Share</button>
+<dialog class="fx bottom-sheet" aria-labelledby="share-title">
+  <h3 id="share-title">Share to</h3>
+  <button type="button">Copy link</button><button type="button">Message</button><button type="button">Email</button>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</div></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// M1 Origin-aware menu
+function originMenu(root) {
+  const trigger = root.querySelector('[aria-expanded]');
+  const set = open => trigger.setAttribute('aria-expanded', open);
+  trigger.addEventListener('click', () => set(trigger.ariaExpanded !== 'true'));
+  root.querySelector('ul').addEventListener('click', () => { set(false); trigger.focus(); });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); trigger.focus(); } });
+  root.addEventListener('focusout', e => { if (e.relatedTarget && !root.contains(e.relatedTarget)) set(false); });
+  document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) set(false); });
+}
+
+// M6 Bottom sheet spring
+function bottomSheet(btn, sheet) {
+  btn.addEventListener('click', () => sheet.showModal());
+  sheet.addEventListener('click', e => { const r = sheet.getBoundingClientRect();      // a tap outside
+    if (e.target === sheet && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) sheet.close(); });
+}
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ originMenu($('.menu')); }
+{ onPlay('m2', () => peek('m2')); }
+{ onPlay('m3', () => peek('m3')); }
+{ onPlay('m4', () => both('m4', h => { h.classList.add('is-staged'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('is-staged'), 2200); })); }
+{ onPlay('m5', () => both('m5', h => { const x = h.querySelector('dialog'); clearTimeout(x.t); x.open = false; x.offsetWidth; x.open = true; x.t = setTimeout(() => { x.open = false; }, 1800); })); }
+{ bottomSheet($('.open-sheet'), $('.bottom-sheet')); }
+</script></body></html>

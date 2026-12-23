@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI catalogue</title>
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-padding-top:150px}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b0a10;background:#fff}
+.wrap{max-width:1240px;margin:auto;padding-inline:20px}h1{margin:36px 0 4px;font-size:clamp(34px,7vw,60px);line-height:1.05;letter-spacing:-.03em}.lead{margin:0 0 20px;max-width:56ch;color:#55535e;font-size:18px}
+.tools{position:sticky;top:0;z-index:2;padding-block:12px;background:#fffffff5;border-bottom:1px solid #0002}.find{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.find label{flex:1 1 150px;font-size:14px;font-weight:600}
+.find input,.find select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;color:inherit;font:inherit;font-weight:400;font-size:16px}.find input::placeholder{color:#6b7280;opacity:1}
+.count{margin:8px 0 0;font-size:14px;color:#55535e}.count button{min-height:32px;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-bottom:24px;padding:0;list-style:none}.jump a{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px;border-radius:12px;background:#f6f5f8;color:inherit;font-weight:600;text-decoration:none}.jump b{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--tab);color:#fff}.jump a:hover{background:#edebf0}
+main section{margin:28px 0;border-top:6px solid var(--tab)}main section>header{display:flex;gap:14px;align-items:center;padding:14px 0}main header b{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:0 0 12px 12px;margin-top:-14px;align-self:start;background:var(--tab);color:#fff;font-size:28px}main header div{flex:1}main h2{margin:0;font-size:24px;line-height:1.2}main header p{margin:2px 0 0;color:#55535e}main header>a{flex:none;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--tab);color:#fff;font-weight:600;text-decoration:none}
+main ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 24px;margin:0;padding:0;list-style:none}main li a{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;padding:12px 8px;border-top:1px solid #0002;border-radius:4px;color:inherit;text-decoration:none;height:100%;grid-template-rows:auto 1fr}main li a:hover{background:#f6f5f8}.code{grid-row:span 2;font-weight:800;color:var(--tab)}.do{grid-column:2/-1;color:#55535e;font-size:15px}main small{grid-area:1/3;font-size:13px;color:#55535e}
+.none{padding:40px 0;text-align:center}footer{padding-block:24px 48px;color:#55535e}footer a{color:inherit}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}@media(max-width:560px){main section>header{flex-wrap:wrap}main header>a{width:100%}}
+</style></head><body>
+<div class="wrap"><h1>UI catalogue</h1><p class="lead">79 ideas for better websites, apps and shops, sorted by where you use them. Pick one and try it.</p>
+<ul class="jump"><li><a style="--tab:#334155" href="#basics"><b aria-hidden="true">R</b>Basics</a></li><li><a style="--tab:#1d4ed8" href="#buttons"><b aria-hidden="true">B</b>Buttons and actions</a></li><li><a style="--tab:#6d28d9" href="#forms"><b aria-hidden="true">F</b>Forms and settings</a></li><li><a style="--tab:#0f766e" href="#navigation"><b aria-hidden="true">N</b>Navigation</a></li><li><a style="--tab:#a21caf" href="#menus"><b aria-hidden="true">M</b>Menus and dialogs</a></li><li><a style="--tab:#92400e" href="#lists"><b aria-hidden="true">L</b>Lists, cards and tables</a></li><li><a style="--tab:#15803d" href="#status"><b aria-hidden="true">S</b>Status and feedback</a></li><li><a style="--tab:#be123c" href="#promo"><b aria-hidden="true">P</b>Promo pages</a></li><li><a style="--tab:#c2410c" href="#webshop"><b aria-hidden="true">W</b>Webshop</a></li></ul></div>
+<div class="tools"><div class="wrap"><div class="find"><label>Search<input id="q" type="search" placeholder="For example: cart, password, table"></label><label>I am building<select id="page"><option value="">Anything</option><option value="0">Home or landing page</option><option value="1">Product list or search results</option><option value="2">Product page</option><option value="3">Cart and checkout</option><option value="4">Sign-in and account</option><option value="5">Admin or app screens</option><option value="6">Articles and help pages</option></select></label></div>
+<p class="count"><span id="count" role="status">79 entries</span> <button id="clear" type="button" hidden>Clear</button></p></div></div>
+<main class="wrap">
+<section style="--tab:#334155" id="basics"><header><b aria-hidden="true">R</b><div><h2>Basics</h2><p>Rules that hold on every page, whatever you build. Start here.</p></div><a href="basics/demo.html">Open demo</a></header><ul>
+<li data-pages="0 6"><a href="basics/demo.html#r1"><span class="code">R1</span><b>Readable line length</b><span class="do">45 to 75 characters</span><small>Rule</small></a></li>
+<li data-pages=""><a href="basics/demo.html#r2"><span class="code">R2</span><b>Big, close targets (Fitts’s law)</b><span class="do">Big targets, close by</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="basics/demo.html#r3"><span class="code">R3</span><b>Fewer choices (Hick’s law)</b><span class="do">Three good choices</span><small>Rule</small></a></li>
+<li data-pages=""><a href="basics/demo.html#r4"><span class="code">R4</span><b>Answer within 400 ms (Doherty threshold)</b><span class="do">Respond within 400 ms</span><small>Rule</small></a></li>
+<li data-pages="6"><a href="basics/demo.html#r5"><span class="code">R5</span><b>Visible keyboard focus</b><span class="do">A thick frame around the active control</span><small>Rule</small></a></li>
+<li data-pages="6"><a href="basics/demo.html#r6"><span class="code">R6</span><b>Contrast in every state</b><span class="do">Check hover, disabled and placeholder too</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="basics/demo.html#r7"><span class="code">R7</span><b>Used most, animates least</b><span class="do">A command menu’s highlight moves instantly</span><small>Rule</small></a></li>
+<li data-pages=""><a href="basics/demo.html#r8"><span class="code">R8</span><b>Ease in and out</b><span class="do">Speed up, then slow down</span><small>Rule</small></a></li>
+<li data-pages=""><a href="basics/demo.html#r9"><span class="code">R9</span><b>Shorter exits</b><span class="do">Leave about 30% faster than you arrived</span><small>Rule</small></a></li>
+<li data-pages="2"><a href="basics/demo.html#r10"><span class="code">R10</span><b>Move in arcs</b><span class="do">Objects that travel follow a curve</span><small>Rule</small></a></li>
+<li data-pages=""><a href="basics/demo.html#r11"><span class="code">R11</span><b>Follow-through</b><span class="do">The container lands first and its contents catch up</span><small>Rule</small></a></li>
+</ul></section>
+<section style="--tab:#1d4ed8" id="buttons"><header><b aria-hidden="true">B</b><div><h2>Buttons and actions</h2><p>Anything people press to make something happen: save, send, delete, like.</p></div><a href="buttons/demo.html">Open demo</a></header><ul>
+<li data-pages="0 2"><a href="buttons/demo.html#b1"><span class="code">B1</span><b>Main button in one spot</b><span class="do">Same place on every step</span><small>Rule</small></a></li>
+<li data-pages="0 3"><a href="buttons/demo.html#b2"><span class="code">B2</span><b>Buttons say what happens</b><span class="do">“Cancel subscription”, “Download size guide”</span><small>Rule</small></a></li>
+<li data-pages="4"><a href="buttons/demo.html#b3"><span class="code">B3</span><b>Separate destructive actions</b><span class="do">Delete far from Save, and quieter</span><small>Rule</small></a></li>
+<li data-pages="3"><a href="buttons/demo.html#b4"><span class="code">B4</span><b>Explain disabled buttons</b><span class="do">“Accept the terms to continue”</span><small>Rule</small></a></li>
+<li data-pages="4"><a href="buttons/demo.html#b5"><span class="code">B5</span><b>Hold to confirm</b><span class="do">A delete is hard to undo</span><small>Everyday</small></a></li>
+<li data-pages="3"><a href="buttons/demo.html#b6"><span class="code">B6</span><b>Button to progress</b><span class="do">One button starts a task with real progress</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="buttons/demo.html#b7"><span class="code">B7</span><b>Pulse to confirm</b><span class="do">The tick draws and one ring goes out</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="buttons/demo.html#b8"><span class="code">B8</span><b>Crossfade icons with blur</b><span class="do">Old icon shrinks and blurs out as the new one sharpens</span><small>Rule</small></a></li>
+<li data-pages=""><a href="buttons/demo.html#b9"><span class="code">B9</span><b>Anticipation</b><span class="do">A tiny wind-up before a big move</span><small>Rule</small></a></li>
+<li data-pages="2"><a href="buttons/demo.html#b10"><span class="code">B10</span><b>Liquid heart</b><span class="do">Saving or liking is a moment to reward</span><small>Accent</small></a></li>
+</ul></section>
+<section style="--tab:#6d28d9" id="forms"><header><b aria-hidden="true">F</b><div><h2>Forms and settings</h2><p>Everything people fill in, choose or switch: sign-in, checkout, settings.</p></div><a href="forms/demo.html">Open demo</a></header><ul>
+<li data-pages="3 4"><a href="forms/demo.html#f1"><span class="code">F1</span><b>Labels above inputs</b><span class="do">A visible label that stays</span><small>Rule</small></a></li>
+<li data-pages="3"><a href="forms/demo.html#f2"><span class="code">F2</span><b>Mark optional fields</b><span class="do">“Company (optional)”</span><small>Rule</small></a></li>
+<li data-pages="3"><a href="forms/demo.html#f3"><span class="code">F3</span><b>Show the format first</b><span class="do">“Day/month/year, like 25/12/2026”</span><small>Rule</small></a></li>
+<li data-pages="3 4"><a href="forms/demo.html#f4"><span class="code">F4</span><b>Errors explain the fix</b><span class="do">“Enter a valid email, like name@example.com”</span><small>Rule</small></a></li>
+<li data-pages="4"><a href="forms/demo.html#f5"><span class="code">F5</span><b>Password rules up front</b><span class="do">Rules that tick off as you type</span><small>Rule</small></a></li>
+<li data-pages="2"><a href="forms/demo.html#f6"><span class="code">F6</span><b>Obvious selected state</b><span class="do">Check mark and border</span><small>Rule</small></a></li>
+<li data-pages="3"><a href="forms/demo.html#f7"><span class="code">F7</span><b>Show progress</b><span class="do">“Step 2 of 3” and a bar</span><small>Rule</small></a></li>
+<li data-pages="4"><a href="forms/demo.html#f8"><span class="code">F8</span><b>Toggle squash</b><span class="do">A setting switches on or off at once</span><small>Everyday</small></a></li>
+<li data-pages="4"><a href="forms/demo.html#f9"><span class="code">F9</span><b>Floating label</b><span class="do">A short form with short labels, such as sign-in</span><small>Everyday</small></a></li>
+<li data-pages="4"><a href="forms/demo.html#f10"><span class="code">F10</span><b>One-time code</b><span class="do">People type a short code from a text message or an app</span><small>Everyday</small></a></li>
+<li data-pages=""><a href="forms/demo.html#f11"><span class="code">F11</span><b>Velocity tilt</b><span class="do">A slider shows its value in a bubble</span><small>Accent</small></a></li>
+</ul></section>
+<section style="--tab:#0f766e" id="navigation"><header><b aria-hidden="true">N</b><div><h2>Navigation</h2><p>Finding the way: headers, tabs, search, sections that open, and getting back.</p></div><a href="navigation/demo.html">Open demo</a></header><ul>
+<li data-pages="1"><a href="navigation/demo.html#n1"><span class="code">N1</span><b>Keep the scroll position</b><span class="do">Back returns to the same row</span><small>Rule</small></a></li>
+<li data-pages="0 6"><a href="navigation/demo.html#n2"><span class="code">N2</span><b>Sticky header shrink</b><span class="do">A shop or article has a tall header, and people need the cart or menu while they scroll</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="navigation/demo.html#n3"><span class="code">N3</span><b>Tab pill glide</b><span class="do">Two to five options share one row</span><small>Everyday</small></a></li>
+<li data-pages="2"><a href="navigation/demo.html#n4"><span class="code">N4</span><b>Underline sweep</b><span class="do">Text tabs above a page or product: details, sizes, reviews</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="navigation/demo.html#n5"><span class="code">N5</span><b>Search expand</b><span class="do">Space is tight and search is secondary</span><small>Everyday</small></a></li>
+<li data-pages="2 6"><a href="navigation/demo.html#n6"><span class="code">N6</span><b>Accordion glide</b><span class="do">Questions and answers, delivery terms, product details</span><small>Everyday</small></a></li>
+<li data-pages="4"><a href="navigation/demo.html#n7"><span class="code">N7</span><b>Dark mode wipe</b><span class="do">People switch theme with a visible control</span><small>Accent</small></a></li>
+</ul></section>
+<section style="--tab:#a21caf" id="menus"><header><b aria-hidden="true">M</b><div><h2>Menus and dialogs</h2><p>Things that open on top of the page and go away again.</p></div><a href="menus/demo.html">Open demo</a></header><ul>
+<li data-pages="5"><a href="menus/demo.html#m1"><span class="code">M1</span><b>Origin-aware menu</b><span class="do">Any menu or popover opens from a trigger</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="menus/demo.html#m2"><span class="code">M2</span><b>Quick dropdowns</b><span class="do">Open in 150 to 250 ms; 200 is a good default</span><small>Rule</small></a></li>
+<li data-pages=""><a href="menus/demo.html#m3"><span class="code">M3</span><b>Popovers start at 95%</b><span class="do">scale(.95) plus a fade</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="menus/demo.html#m4"><span class="code">M4</span><b>Stage the focus</b><span class="do">Dim and blur everything behind the dialog</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="menus/demo.html#m5"><span class="code">M5</span><b>No bounce on everyday UI</b><span class="do">Dialogs and menus arrive and stop</span><small>Rule</small></a></li>
+<li data-pages="2"><a href="menus/demo.html#m6"><span class="code">M6</span><b>Bottom sheet spring</b><span class="do">A phone needs room for a few choices: share, sort, pick a size</span><small>Everyday</small></a></li>
+</ul></section>
+<section style="--tab:#92400e" id="lists"><header><b aria-hidden="true">L</b><div><h2>Lists, cards and tables</h2><p>Rows, cards and tables: comparing, sorting, filtering, removing.</p></div><a href="lists/demo.html">Open demo</a></header><ul>
+<li data-pages="2"><a href="lists/demo.html#l1"><span class="code">L1</span><b>Show only the differences</b><span class="do">Hide the rows that are the same</span><small>Rule</small></a></li>
+<li data-pages="5 6"><a href="lists/demo.html#l2"><span class="code">L2</span><b>Tables that work on phones</b><span class="do">First column stays, or rows become cards</span><small>Rule</small></a></li>
+<li data-pages="1"><a href="lists/demo.html#l3"><span class="code">L3</span><b>Filter reflow</b><span class="do">People filter or sort a grid of cards</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="lists/demo.html#l4"><span class="code">L4</span><b>Stagger list rows</b><span class="do">Rows arrive about 50 ms apart</span><small>Rule</small></a></li>
+<li data-pages="2"><a href="lists/demo.html#l5"><span class="code">L5</span><b>Expand the same element</b><span class="do">The card itself grows into the detail</span><small>Rule</small></a></li>
+<li data-pages="5"><a href="lists/demo.html#l6"><span class="code">L6</span><b>Drag lift</b><span class="do">People set their own order in a list</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="lists/demo.html#l7"><span class="code">L7</span><b>Swipe actions</b><span class="do">Touch-first lists with one or two quick actions</span><small>Everyday</small></a></li>
+<li data-pages="3"><a href="lists/demo.html#l8"><span class="code">L8</span><b>Delete collapse</b><span class="do">One row leaves a list</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="lists/demo.html#l9"><span class="code">L9</span><b>Avatar fan-out</b><span class="do">A small group of two to seven people</span><small>Everyday</small></a></li>
+<li data-pages=""><a href="lists/demo.html#l10"><span class="code">L10</span><b>Rubber-band past the edge</b><span class="do">Resistance, then it springs back</span><small>Rule</small></a></li>
+</ul></section>
+<section style="--tab:#15803d" id="status"><header><b aria-hidden="true">S</b><div><h2>Status and feedback</h2><p>Telling people what is going on: loading, saved, empty, removed, done.</p></div><a href="status/demo.html">Open demo</a></header><ul>
+<li data-pages="0 1"><a href="status/demo.html#s1"><span class="code">S1</span><b>Text before pictures</b><span class="do">Names and prices at once, pictures after</span><small>Rule</small></a></li>
+<li data-pages="1"><a href="status/demo.html#s2"><span class="code">S2</span><b>Empty states teach</b><span class="do">Say what to do next</span><small>Rule</small></a></li>
+<li data-pages="3"><a href="status/demo.html#s3"><span class="code">S3</span><b>Undo, don’t confirm</b><span class="do">Do it, then offer Undo</span><small>Rule</small></a></li>
+<li data-pages="1"><a href="status/demo.html#s4"><span class="code">S4</span><b>Skeleton handoff</b><span class="do">Content of a known shape takes over about 200 ms</span><small>Everyday</small></a></li>
+<li data-pages="5"><a href="status/demo.html#s5"><span class="code">S5</span><b>Toast stack</b><span class="do">Several short messages can arrive close together</span><small>Everyday</small></a></li>
+<li data-pages="2"><a href="status/demo.html#s6"><span class="code">S6</span><b>Badge pop</b><span class="do">A cart or notification count goes up</span><small>Everyday</small></a></li>
+<li data-pages="3"><a href="status/demo.html#s7"><span class="code">S7</span><b>Number odometer</b><span class="do">A total or counter changes while people watch</span><small>Everyday</small></a></li>
+<li data-pages="3"><a href="status/demo.html#s8"><span class="code">S8</span><b>Checkmark draw</b><span class="do">A payment, order or upload has really finished</span><small>Accent</small></a></li>
+</ul></section>
+<section style="--tab:#be123c" id="promo"><header><b aria-hidden="true">P</b><div><h2>Promo pages</h2><p>Home pages and campaigns that may show off a little. Use one per screen.</p></div><a href="promo/demo.html">Open demo</a></header><ul>
+<li data-pages="0"><a href="promo/demo.html#p1"><span class="code">P1</span><b>Magnetic button</b><span class="do">One main call to action on a landing page</span><small>Accent</small></a></li>
+<li data-pages="0"><a href="promo/demo.html#p2"><span class="code">P2</span><b>Text decode</b><span class="do">One short headline on a technical or playful brand</span><small>Accent</small></a></li>
+<li data-pages="0"><a href="promo/demo.html#p3"><span class="code">P3</span><b>Carousel depth</b><span class="do">A few visual items to browse for pleasure</span><small>Accent</small></a></li>
+<li data-pages="0"><a href="promo/demo.html#p4"><span class="code">P4</span><b>Spotlight border</b><span class="do">One card in a row should draw the eye, such as the plan you recommend</span><small>Accent</small></a></li>
+<li data-pages="0"><a href="promo/demo.html#p5"><span class="code">P5</span><b>Scroll reveal stagger</b><span class="do">A long marketing or story page brings in its parts one by one</span><small>Accent</small></a></li>
+<li data-pages="0"><a href="promo/demo.html#p6"><span class="code">P6</span><b>Reveal with a mask</b><span class="do">A wipe uncovers the picture</span><small>Rule</small></a></li>
+</ul></section>
+<section style="--tab:#c2410c" id="webshop"><header><b aria-hidden="true">W</b><div><h2>Webshop</h2><p>The product grid in a shop: ten features that make choosing easier.</p></div><a href="webshop/demo.html">Open demo</a></header><ul>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W1</span><b>Quick add</b><span class="do">A button on each card that adds to the cart</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W2</span><b>Star ratings</b><span class="do">The average with the number of reviews</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W3</span><b>Sale and bestseller badges</b><span class="do">One true badge per product</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W4</span><b>Colour swatches</b><span class="do">Every colour on the card, with its name</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W5</span><b>Second image</b><span class="do">The product in use, on hover or swipe</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W6</span><b>Sticky filter and sort</b><span class="do">One slim row that stays at the top</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W7</span><b>Best sellers first</b><span class="do">Sort by recent sales, and say so</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W8</span><b>Product count and Clear all</b><span class="do">How many match, and one tap to start over</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W9</span><b>Obvious sale price</b><span class="do">New price first and biggest, old one crossed out</span><small>Feature</small></a></li>
+<li data-pages="1"><a href="webshop/demo.html"><span class="code">W10</span><b>Filter chips that stay</b><span class="do">Active filters in view, each removable with one tap</span><small>Feature</small></a></li>
+</ul></section>
+<p class="none" id="none" hidden><b>Nothing matches that.</b><br>Try a shorter word, or choose “Anything” in the list.</p></main>
+<footer class="wrap"><a href="README.md">Prompts, code and how to use it</a> · <a href="BRIEF.md">Brief for a new project</a> · <a href="SOURCES.md">Sources and limits</a></footer>
+<script>
+const items = [...document.querySelectorAll('main li')], get = id => document.getElementById(id);
+function show() {
+  const words = get('q').value.toLowerCase().split(/\s+/).filter(Boolean), page = get('page').value; let n = 0;
+  for (const li of items) {
+    const text = (li.textContent + ' ' + li.closest('section').querySelector('h2').textContent).toLowerCase();
+    li.hidden = !(words.every(w => text.includes(w)) && (!page || li.dataset.pages.split(' ').includes(page))); n += !li.hidden;
+  }
+  document.querySelectorAll('main section').forEach(s => { s.hidden = !s.querySelector('li:not([hidden])'); });
+  const all = !words.length && !page;
+  get('count').textContent = all ? `${n} entries` : `${n} of ${items.length} entries`; get('clear').hidden = all; get('none').hidden = n > 0;
+}
+get('q').addEventListener('input', show); get('page').addEventListener('change', show);
+get('clear').addEventListener('click', () => { get('q').value = get('page').value = ''; show(); get('q').focus(); });
+show();      // the browser may have kept the search when you come back
+</script></body></html>

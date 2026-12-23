@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Navigation · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#0f766e}
+.list{height:180px;overflow:auto;border-radius:10px;background:#fff}.list button{display:block;width:100%;min-height:44px;border:0;border-bottom:1px solid #0001;background:none;text-align:left}.item{height:180px}.item button{min-height:44px}
+.demo-scroll{width:100%;height:210px;overflow:auto;border-radius:12px;background:#fff}.demo-scroll>.pic{height:120px;margin:12px}
+#n6 .stage{align-content:start;justify-items:stretch}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* F8 Toggle squash */
+.switch { appearance: none; position: relative; width: 52px; height: 32px; margin: 0;
+  border-radius: 99px; background: #d6d5da; cursor: pointer; transition: background .3s; }
+.switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 23px;
+  border-radius: 99px; background: #fff; box-shadow: 0 1px 3px #0003;
+  transition: left .26s var(--ease-edge), right .26s var(--ease-edge) .14s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { left: 23px; right: 3px;
+  transition: right .26s var(--ease-edge), left .26s var(--ease-edge) .14s; }
+
+/* N2 Sticky header shrink */
+.shrink { position: sticky; top: -40px; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 96px; margin: 0; padding: 40px 16px 0;
+  background: #fff; color: var(--ink); border-bottom: 1px solid #0002; }      /* 96 px tall, 56 of them stay on screen */
+.shrink a { color: inherit; text-decoration: none; }
+.shrink nav a { margin-left: 16px; }
+.shrink .logo { font-size: 20px; font-weight: 700; transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .shrink > * { animation: header-row linear both; animation-timeline: scroll(); animation-range: 0 40px; }
+    .shrink .logo { animation-name: header-logo; }
+  }
+}
+@keyframes header-row { from { translate: 0 -20px; } }
+@keyframes header-logo { from { translate: 0 -20px; scale: 1.5; } }
+html { scroll-padding-top: 72px; }      /* links to a heading, and keyboard focus, stop below the header */
+
+/* N3 Tab pill glide */
+.tabs { position: relative; display: inline-flex; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: var(--muted); }
+.tabs legend, .tabs input { position: absolute; opacity: 0; pointer-events: none; }
+.tabs label { position: relative; padding: 8px 14px; font-weight: 600; color: #77757e; cursor: pointer; transition: color .15s; }
+.tabs label:has(:checked) { color: var(--ink); }
+.tabs label:has(:focus-visible) { outline: 2px solid; border-radius: 99px; }
+.tabs::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: var(--l, 4px); right: var(--r, 75%);
+  border-radius: 99px; background: #fff; box-shadow: 0 1px 4px #0002; }
+.tabs[data-dir="right"]::before { transition: right .28s var(--ease-out), left .34s var(--ease-pop) .1s; }
+.tabs[data-dir="left"]::before  { transition: left .28s var(--ease-out), right .34s var(--ease-pop) .1s; }
+
+/* N4 Underline sweep */
+.tabs.line { padding: 0; border-bottom: 1px solid #0002; border-radius: 0; background: none; }
+.tabs.line label { padding: 10px; }
+.tabs.line::before { top: auto; bottom: -2px; height: 3px; border-radius: 3px; background: #d4451a; box-shadow: none; }
+.tabs.line[data-dir="right"]::before { transition: right .35s var(--ease-out), left .35s var(--ease-out) .06s; }
+.tabs.line[data-dir="left"]::before  { transition: left .35s var(--ease-out), right .35s var(--ease-out) .06s; }
+
+/* N5 Search expand */
+.search { display: flex; align-items: center; overflow: hidden; width: 44px; height: 44px; margin-inline: auto;
+  border-radius: 99px; background: #edebf0; transition: width .4s var(--ease-out); }
+.search button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 16px 0 4px; background: none; font: inherit;
+  opacity: 0; visibility: hidden; transition: opacity .1s; }
+.search.is-open { width: 260px; }
+.search.is-open input { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
+.search:focus-within { outline: 2px solid #0003; }
+
+/* N6 Accordion glide */
+.accordion { width: 100%; interpolate-size: allow-keywords; }
+.accordion details { border-bottom: 1px solid #0002; }
+.accordion summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s var(--ease-edge); }
+.accordion [open] summary::after { rotate: 225deg; }
+.accordion p { margin: 0; padding-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .accordion details::details-content { height: 0; overflow: clip; transition: height .3s var(--ease-edge), content-visibility .3s allow-discrete; }
+  .accordion [open]::details-content { height: auto; }
+}
+
+/* N7 Dark mode wipe */
+/* Theme colours live in variables on :root and :root[data-theme="dark"]. The switch is styled in Toggle squash. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html" aria-current="page">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">N</b><h1>Navigation</h1><p>Finding the way: headers, tabs, search, sections that open, and getting back. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><h2>The rules</h2><div class="cards compares">
+<section class="card21" id="n1"><h3><span>N1</span>Keep the scroll position<small>Rule</small></h3><p>Scroll down, open an item, go back.</p><div class="pair"><div class="half old"><div class="list" tabindex="0"><button type="button">Item 1</button><button type="button">Item 2</button><button type="button">Item 3</button><button type="button">Item 4</button><button type="button">Item 5</button><button type="button">Item 6</button><button type="button">Item 7</button><button type="button">Item 8</button><button type="button">Item 9</button><button type="button">Item 10</button><button type="button">Item 11</button><button type="button">Item 12</button><button type="button">Item 13</button><button type="button">Item 14</button><button type="button">Item 15</button><button type="button">Item 16</button><button type="button">Item 17</button><button type="button">Item 18</button><button type="button">Item 19</button><button type="button">Item 20</button><button type="button">Item 21</button><button type="button">Item 22</button><button type="button">Item 23</button><button type="button">Item 24</button><button type="button">Item 25</button><button type="button">Item 26</button><button type="button">Item 27</button><button type="button">Item 28</button><button type="button">Item 29</button><button type="button">Item 30</button></div><div class="item" hidden><p></p><button type="button">← Back</button></div></div><div class="half"><div class="list" tabindex="0"><button type="button">Item 1</button><button type="button">Item 2</button><button type="button">Item 3</button><button type="button">Item 4</button><button type="button">Item 5</button><button type="button">Item 6</button><button type="button">Item 7</button><button type="button">Item 8</button><button type="button">Item 9</button><button type="button">Item 10</button><button type="button">Item 11</button><button type="button">Item 12</button><button type="button">Item 13</button><button type="button">Item 14</button><button type="button">Item 15</button><button type="button">Item 16</button><button type="button">Item 17</button><button type="button">Item 18</button><button type="button">Item 19</button><button type="button">Item 20</button><button type="button">Item 21</button><button type="button">Item 22</button><button type="button">Item 23</button><button type="button">Item 24</button><button type="button">Item 25</button><button type="button">Item 26</button><button type="button">Item 27</button><button type="button">Item 28</button><button type="button">Item 29</button><button type="button">Item 30</button></div><div class="item" hidden><p></p><button type="button">← Back</button></div></div></div></section>
+</div></section>
+<section class="group"><h2>Motion</h2><div class="cards motion">
+<section class="card21" id="n2"><h3><span>N2</span>Sticky header shrink<small>Everyday</small></h3><p>Scroll inside the box.</p><div class="stage"><div class="demo-scroll" tabindex="0" role="region" aria-label="Page with a shrinking header"><header class="fx shrink"><a class="logo" href="/">Lumen</a><nav><a href="/shop">Shop</a> <a href="/cart">Cart (2)</a></nav></header><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></div>
+</div></section>
+<section class="card21" id="n3"><h3><span>N3</span>Tab pill glide<small>Everyday</small></h3><p>Jump from Day to Year. The front edge arrives before the back.</p><div class="stage"><fieldset class="fx tabs"><legend>Range</legend>
+  <label><input type="radio" name="range" value="day" checked>Day</label>
+  <label><input type="radio" name="range" value="week">Week</label>
+  <label><input type="radio" name="range" value="month">Month</label>
+  <label><input type="radio" name="range" value="year">Year</label>
+</fieldset>
+</div></section>
+<section class="card21" id="n4"><h3><span>N4</span>Underline sweep<small>Everyday</small></h3><p>Go from Details to Delivery and back.</p><div class="stage"><fieldset class="fx tabs line"><legend>Product information</legend>
+  <label><input type="radio" name="info" checked>Details</label>
+  <label><input type="radio" name="info">Sizes</label>
+  <label><input type="radio" name="info">Reviews</label>
+  <label><input type="radio" name="info">Delivery</label>
+</fieldset>
+</div></section>
+<section class="card21" id="n5"><h3><span>N5</span>Search expand<small>Everyday</small></h3><p>Click the icon. It unrolls and slides aside.</p><div class="stage"><form class="fx search" role="search">
+  <button type="button" aria-label="Search" aria-expanded="false">
+    <svg viewBox="0 0 20 20" width="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/></svg>
+  </button>
+  <input type="search" name="q" aria-label="Search products" placeholder="Search products">
+</form>
+</div></section>
+<section class="card21" id="n6"><h3><span>N6</span>Accordion glide<small>Everyday</small></h3><p>Open two. The rest slides down, with no jump.</p><div class="stage"><div class="fx accordion">
+  <details><summary>How long does delivery take?</summary><p>Two to four working days. You get a link to follow the parcel.</p></details>
+  <details><summary>Can I return an order?</summary><p>Yes, within 30 days. The label is in the box.</p></details>
+  <details><summary>Do you ship abroad?</summary><p>Yes, to all of Europe.</p></details>
+</div>
+</div></section>
+<section class="card21" id="n7"><h3><span>N7</span>Dark mode wipe<small>Accent</small></h3><p>Flip it. The new theme spreads from the switch like ink.</p><div class="stage"><input class="fx switch" id="theme" type="checkbox" role="switch" aria-label="Dark mode">
+</div></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// N1 Keep the scroll position
+// Call restoreScroll(promise) with the promise that resolves when the list is on the page.
+const spot = 'scroll:' + location.pathname + location.search;     // one position per page
+addEventListener('pagehide', () => sessionStorage.setItem(spot, scrollY));
+async function restoreScroll(ready) {
+  await ready;
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') scrollTo(0, sessionStorage.getItem(spot) ?? 0);
+}
+
+// N3 Tab pill glide
+function pillTabs(root) {
+  let last = 0;
+  const move = animate => {
+    const tab = root.querySelector('input:checked').parentElement;
+    if (animate) root.dataset.dir = tab.offsetLeft > last ? 'right' : 'left'; else delete root.dataset.dir;
+    last = tab.offsetLeft;
+    root.style.setProperty('--l', last + 'px');
+    root.style.setProperty('--r', root.clientWidth - last - tab.offsetWidth + 'px');
+  };
+  root.addEventListener('change', () => move(true));
+  new ResizeObserver(() => move(false)).observe(root);
+}
+
+// N5 Search expand
+function expandSearch(form) {
+  const [btn, input] = [form.querySelector('button'), form.querySelector('input')];
+  const set = open => { form.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => {
+    if (form.classList.contains('is-open') && input.value) return form.requestSubmit();
+    set(true); input.focus();
+  });
+  form.addEventListener('focusout', e => { if (!input.value && !form.contains(e.relatedTarget)) set(false); });
+  input.addEventListener('keydown', e => { if (e.key === 'Escape') { input.value = ''; btn.focus(); set(false); } });
+}
+
+// N7 Dark mode wipe
+function inkWipe(origin, applyTheme, ms = 850) {
+  if (calm.matches || !document.startViewTransition) return applyTheme();
+  const b = origin.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const seed = Math.random() * 6;
+  const blot = (r, rough) => 'polygon(' + Array.from({ length: 240 }, (_, i) => {
+    const a = i / 240 * Math.PI * 2;                                  // same point count in every frame
+    const edge = r + rough * (Math.abs(Math.sin(a * 5.5 + seed)) + Math.abs(Math.sin(a * 9 - seed)) * .7);      // round lobes, like ink
+    return `${x + Math.cos(a) * edge}px ${y + Math.sin(a) * edge}px`;
+  }).join() + ')';
+  document.startViewTransition(applyTheme).ready.then(() => document.documentElement.animate(
+    { clipPath: [blot(0, 0), blot(far * .3, 34), blot(far, 60)] },
+    { duration: ms, easing: 'cubic-bezier(.4, 0, .6, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+}
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ both('n1', (h, after) => { const list = h.querySelector('.list'), item = h.querySelector('.item'); let y = 0;      // acted out inside the card; the README code is for whole pages
+  list.addEventListener('click', e => { if (!e.target.matches('button')) return; y = list.scrollTop; item.querySelector('p').textContent = e.target.textContent; list.hidden = true; item.hidden = false; item.querySelector('button').focus(); });
+  item.querySelector('button').addEventListener('click', () => { item.hidden = true; list.hidden = false; list.scrollTop = after ? y : 0; }); }); }
+{ document.querySelectorAll('.shrink a').forEach(a => a.addEventListener('click', e => e.preventDefault())); }
+{ pillTabs($('#n3 .tabs')); }
+{ pillTabs($('#n4 .tabs')); }
+{ expandSearch($('.search')); $('.search').addEventListener('submit', e => e.preventDefault()); }
+{ $('#theme').addEventListener('change', e => { const dark = e.target.checked; inkWipe(e.target, () => { document.documentElement.dataset.demo = dark ? 'dark' : 'light'; }); }); }
+</script></body></html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Status and feedback · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#15803d}
+.reload{min-height:44px;border:0;background:none;text-decoration:underline}.goods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;list-style:none;font-size:14px}.goods b,.goods span{display:block}.shelf{position:relative;min-height:150px}.spin{padding:60px 0;text-align:center;color:#5d5b66}
+.nothing{text-align:center;color:#8a8892;padding:30px 0}.empty{text-align:center}.empty p{margin:4px 0 8px}.empty a{display:inline-block;margin:0 2px;padding:8px 14px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px #0002;color:inherit;font-weight:600;text-decoration:none}
+.cart-rows button,.sure button{min-height:44px;padding:0 14px;border:1px solid #0003;border-radius:10px;background:#fff}.sure{border:0;border-radius:14px;padding:20px}.sure div{margin-top:12px}.sure::backdrop{background:#0b0a1080}
+.content p{margin:4px 0 0}.content b{display:block;margin-top:8px}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* S1 Text before pictures */
+.goods img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--soft); }      /* a calm box until the picture is there */
+
+/* S3 Undo, don’t confirm */
+.cart-rows { margin: 0; padding: 0; list-style: none; }
+.cart-rows li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #0002; }
+.cart-rows .gone { color: #5d5b66; }
+
+/* S4 Skeleton handoff */
+@property --p { syntax: "<percentage>"; inherits: true; initial-value: -20%; }
+.handoff { display: grid; width: 260px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 2px 12px #0001; }
+.handoff > * { grid-area: 1 / 1; }                      /* same cell: no layout shift */
+.skeleton { position: relative; display: grid; gap: 10px; align-content: start; }
+.skeleton i { height: 14px; border-radius: 6px; background: var(--muted); }
+.skeleton::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, #fff0 calc(var(--p) - 14%), #fffc var(--p), #fff0 calc(var(--p) + 14%)); }
+.handoff[aria-busy="true"] { animation: sweep 1.4s linear infinite; }
+.handoff[aria-busy="true"] .content { visibility: hidden; }
+.handoff[aria-busy="false"] { animation: sweep .6s var(--ease-edge) both; }
+.handoff[aria-busy="false"] .content  { mask-image: linear-gradient(100deg, #000 calc(var(--p) - 14%), #0000 var(--p)); }
+.handoff[aria-busy="false"] .skeleton { mask-image: linear-gradient(100deg, #0000 calc(var(--p) - 14%), #000 var(--p)); }
+@keyframes sweep { from { --p: -20%; } to { --p: 120%; } }
+
+/* S5 Toast stack */
+.toasts { --h: 52px; position: relative; width: 260px; height: calc(var(--h) * 3 + 16px); margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.toasts li { position: absolute; inset: auto 0 0; height: var(--h); display: flex; align-items: center; padding: 0 16px;
+  border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #0001, 0 6px 18px #0001; z-index: calc(9 - var(--n));
+  transform-origin: top; translate: 0 calc(var(--n) * -8px); scale: calc(1 - var(--n) * .05);
+  transition: translate .4s var(--ease-out), scale .4s var(--ease-out), opacity .25s; }
+.toasts .is-here { pointer-events: auto; }                    /* a toast flying in under the pointer is not a hover */
+.toasts li::after { content: ""; position: absolute; inset: -8px 0; z-index: -1; }          /* bridges the gaps when open */
+.toasts li > span { transition: opacity .2s; }
+.toasts li:not(:first-child) > span { opacity: 0; }                                          /* only the newest is readable in the pile */
+.toasts li:nth-child(n + 4), .toasts li.is-leaving { opacity: 0; pointer-events: none; }
+.toasts:is(:hover, :focus-within) li { translate: 0 calc(var(--n) * (var(--h) + 8px) * -1); scale: 1; transition-delay: calc(var(--n) * 40ms); }
+.toasts:is(:hover, :focus-within) li > span { opacity: 1; }
+@starting-style { .toasts li { translate: 0 60px; opacity: 0; } }
+
+/* S6 Badge pop */
+.badged { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: var(--muted); color: var(--ink); }
+.badged span { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; background: #c62f26; color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; }
+.badged span[hidden] { display: none; }
+
+/* S7 Number odometer */
+.odometer { display: inline-flex; font-size: 48px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.reel { height: 1.2em; overflow: hidden; mask-image: linear-gradient(#0000, #000 18% 82%, #0000); }
+.reel > span { display: block; white-space: pre; }
+
+/* S8 Checkmark draw */
+.tick { overflow: visible; stroke: #169c5a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tick .track { stroke: var(--muted); }
+.tick .ring, .tick .mark { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.tick .ping { opacity: 0; transform-origin: center; }
+.tick.is-done { animation: tick-pop .35s var(--ease-pop) 1.15s; }
+.tick.is-done .ring { animation: tick-draw .8s cubic-bezier(.6, 0, .3, 1) forwards; }
+.tick.is-done .mark { animation: tick-draw .35s var(--ease-edge) .85s forwards; }              /* only after the circle closes */
+.tick.is-done .ping { animation: tick-ping .5s var(--ease-out) 1.2s; }
+@keyframes tick-draw { to { stroke-dashoffset: 0; } }
+@keyframes tick-pop { 40% { scale: 1.08; } }
+@keyframes tick-ping { from { opacity: .5; stroke-width: 4; } to { opacity: 0; stroke-width: 1; transform: scale(1.4); } }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html" aria-current="page">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">S</b><h1>Status and feedback</h1><p>Telling people what is going on: loading, saved, empty, removed, done. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><h2>The rules</h2><div class="cards compares">
+<section class="card21" id="s1"><h3><span>S1</span>Text before pictures<small>Rule</small></h3><p>Press Load again. The pictures take 1.5 seconds.</p><div class="pair"><div class="half old"><div class="shelf"><div class="spin" hidden role="status">Loading…</div><ul class="goods"><li><img data-c="#f0703a" width="400" height="400" loading="lazy" alt=""><b>Halo lamp</b><span>$129</span></li><li><img data-c="#5b6ee0" width="400" height="400" loading="lazy" alt=""><b>Arc lamp</b><span>$189</span></li></ul></div><button class="reload" type="button">Load again</button></div><div class="half"><div class="shelf"><div class="spin" hidden role="status">Loading…</div><ul class="goods"><li><img data-c="#f0703a" width="400" height="400" loading="lazy" alt=""><b>Halo lamp</b><span>$129</span></li><li><img data-c="#5b6ee0" width="400" height="400" loading="lazy" alt=""><b>Arc lamp</b><span>$189</span></li></ul></div><button class="reload" type="button">Load again</button></div></div></section>
+<section class="card21" id="s2"><h3><span>S2</span>Empty states teach<small>Rule</small></h3><p>A search with no matches.</p><div class="pair"><div class="half old"><p class="nothing">No results</p></div><div class="half"><div class="empty" role="status">
+  <b>No matches for “vegan cookies”</b>
+  <p>Try a shorter search, or browse:</p>
+  <a href="/snacks">Snacks</a> <a href="/best-sellers">Best sellers</a>
+</div></div></div></section>
+<section class="card21" id="s3"><h3><span>S3</span>Undo, don’t confirm<small>Rule</small></h3><p>Remove the wrong lamp, then get it back.</p><div class="pair"><div class="half old"><ul class="cart-rows"><li><span>Halo lamp</span><button type="button">Remove</button></li><li><span>Arc lamp</span><button type="button">Remove</button></li></ul><dialog class="sure" aria-label="Confirm"><b>Are you sure?</b><div><button type="button" value="no">Cancel</button> <button type="button" value="yes">OK</button></div></dialog></div><div class="half"><ul class="cart-rows">
+  <li><span>Halo lamp</span><button type="button">Remove</button></li>
+  <li><span>Arc lamp</span><button type="button">Remove</button></li>
+</ul><p class="note" role="status"></p></div></div></section>
+</div></section>
+<section class="group"><h2>Motion</h2><div class="cards motion">
+<section class="card21" id="s4"><h3><span>S4</span>Skeleton handoff<small>Everyday</small></h3><p>The loading shimmer wipes the real content in.</p><div class="stage"><article class="fx handoff" aria-busy="true">
+  <div class="skeleton" aria-hidden="true"><i style="height:90px"></i><i style="width:60%"></i><i style="width:85%"></i></div>
+  <div class="content"><div class="pic"></div><b>Halo lamp</b><p>Hand-blown glass, warm light.</p></div>
+</article>
+</div><button class="again" type="button">Replay</button></section>
+<section class="card21" id="s5"><h3><span>S5</span>Toast stack<small>Everyday</small></h3><p>Add a few, then hover over the pile.</p><div class="stage"><ol class="fx toasts" role="status"></ol>
+</div><button class="again" type="button">Add a message</button></section>
+<section class="card21" id="s6"><h3><span>S6</span>Badge pop<small>Everyday</small></h3><p>Add a few, then empty the cart.</p><div class="stage"><button class="fx badged" type="button" aria-label="Cart, empty"><svg viewBox="0 0 24 24" width="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span hidden>0</span></button>
+</div><button class="again" type="button">Add to cart</button></section>
+<section class="card21" id="s7"><h3><span>S7</span>Number odometer<small>Everyday</small></h3><p>Every digit rolls to its new place.</p><div class="stage"><span class="odometer"></span>
+</div><button class="again" type="button">New number</button></section>
+<section class="card21" id="s8"><h3><span>S8</span>Checkmark draw<small>Accent</small></h3><p>The circle closes, then the tick draws.</p><div class="stage"><svg class="fx tick" viewBox="0 0 52 52" width="96" fill="none" role="img" aria-label="Done">
+  <circle class="track" cx="26" cy="26" r="20"/><circle class="ping" cx="26" cy="26" r="20"/>
+  <circle class="ring" cx="26" cy="26" r="20" pathLength="1" transform="rotate(-90 26 26)"/>
+  <path class="mark" d="M17.5 26.5l6 6 11.5-12" pathLength="1"/>
+</svg>
+</div><button class="again" type="button">Replay</button></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// S3 Undo, don’t confirm
+// remove() and restore() change the real cart and return promises. failed(error) tells people if that didn't work.
+function removeWithUndo(row, name, { remove, restore, failed }) {
+  const gone = document.createElement('li'), text = document.createElement('span'), undo = document.createElement('button');
+  gone.className = 'gone'; text.role = 'status'; undo.type = 'button'; undo.textContent = 'Undo';
+  gone.append(text, undo); row.replaceWith(gone); text.textContent = `${name} removed`; undo.focus();
+  const removed = remove();
+  removed.catch(e => { gone.replaceWith(row); failed(e); });
+  undo.addEventListener('click', async () => {
+    gone.replaceWith(row); row.querySelector('button').focus();
+    try { await removed; } catch { return; }                       // it was never removed, so there is nothing to put back
+    try { await restore(); } catch (e) { row.replaceWith(gone); failed(e); }
+  });
+}
+
+// S4 Skeleton handoff
+// When the data has arrived and the content is rendered (restarts the sweep as a reveal):
+function handoff(card) { card.style.animation = 'none'; card.offsetWidth; card.style.animation = ''; card.setAttribute('aria-busy', 'false'); }
+
+// S5 Toast stack
+function toast(list, text, ms = 6000) {
+  const li = document.createElement('li'), number = () => [...list.children].forEach((x, i) => x.style.setProperty('--n', i));
+  li.append(Object.assign(document.createElement('span'), { textContent: text }));
+  li.style.setProperty('--n', 0); list.prepend(li); number();
+  setTimeout(() => li.classList.add('is-here'), 450);
+  let left = ms;
+  const clock = setInterval(async () => {
+    if (list.matches(':hover, :focus-within') || (left -= 250) > 0) return;         // time stands still while someone reads
+    clearInterval(clock); li.classList.add('is-leaving');
+    await Promise.allSettled(li.getAnimations().map(a => a.finished)); li.remove(); number();
+  }, 250);
+}
+
+// S6 Badge pop
+// label turns a number into the button's name, such as n => n ? `Cart, ${n} items` : 'Cart, empty'
+function setBadge(btn, n, label) {
+  const badge = btn.querySelector('span'), before = +btn.dataset.n || 0;
+  btn.dataset.n = n; badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n; btn.setAttribute('aria-label', label(n));
+  if (n > before && !calm.matches) badge.animate({ scale: [before ? .6 : 0, 1] }, { duration: 400, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+}
+
+// S7 Number odometer
+function odometer(el, value, { locale, ms = 800, stagger = 60 } = {}) {
+  const text = value.toLocaleString(locale), down = value < Number(el.dataset.value ?? value);
+  const at = [...el.querySelectorAll('.reel > span')].reverse().map(s =>       // where each reel is right now
+    -(parseFloat(getComputedStyle(s).translate.split(' ')[1]) || 0) / (s.offsetHeight / 20));
+  el.dataset.value = value; el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
+  el.replaceChildren(...[...text].map(ch => {
+    const box = document.createElement('span');
+    if (!/\d/.test(ch)) { box.textContent = ch; return box; }
+    const strip = box.appendChild(document.createElement('span'));
+    box.className = 'reel'; strip.textContent = [...'01234567890123456789'].join('\n');
+    strip.style.translate = `0 ${-ch * 5}%`; return box;                       // 20 digits: 5% each
+  }));
+  const strips = [...el.querySelectorAll('.reel > span')];
+  if (at.length && !calm.matches) strips.forEach((s, i) => {
+    let from = (at[strips.length - 1 - i] ?? 0) % 10, to = -parseFloat(s.style.translate.split(' ')[1]) / 5;
+    if (down) { from += 10; to += to + 10 <= from ? 10 : 0; } else if (to < from) to += 10;
+    s.animate({ translate: [`0 ${-from * 5}%`, `0 ${-to * 5}%`] },
+      { duration: ms, delay: i * stagger, fill: 'backwards', easing: 'cubic-bezier(.3, .1, .2, 1)' });
+  });
+}
+
+// S8 Checkmark draw
+const drawTick = svg => { svg.classList.remove('is-done'); svg.getBoundingClientRect(); svg.classList.add('is-done'); };
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ const drawn = c => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${c}"/><circle cx="200" cy="200" r="70" fill="#fff8"/></svg>`);
+const shelf = async (h, after) => { const run = h.run = {}, imgs = h.querySelectorAll('img'), list = h.querySelector('.goods'), spin = h.querySelector('.spin');
+  imgs.forEach(i => i.removeAttribute('src')); list.hidden = !after; spin.hidden = !!after; await wait(1500); if (h.run !== run) return;
+  imgs.forEach(i => { i.src = drawn(i.dataset.c); }); list.hidden = false; spin.hidden = true; };
+both('s1', (h, after) => { shelf(h, after); h.querySelector('.reload').addEventListener('click', () => shelf(h, after)); }); }
+{ document.querySelectorAll('.empty a').forEach(a => a.addEventListener('click', e => e.preventDefault())); }
+{ both('s3', (h, after) => { const list = h.querySelector('.cart-rows'), sure = h.querySelector('.sure'); let row;
+  list.addEventListener('click', e => { row = e.target.closest('li:not(.gone)'); if (!row || !e.target.matches('button')) return;
+    if (!after) return sure.showModal();
+    removeWithUndo(row, row.firstElementChild.textContent, { remove: () => wait(300), restore: () => wait(300), failed: () => { h.querySelector('.note').textContent = 'That didn’t work. Please try again.'; } }); });
+  sure?.addEventListener('click', e => { if (e.target.value === 'yes') row.remove(); if (e.target.value) sure.close(); }); }); }
+{ const load = () => { $('.handoff').setAttribute('aria-busy', 'true'); setTimeout(() => handoff($('.handoff')), 2000); }; load(); card('s4').querySelector('.again').addEventListener('click', load); }
+{ const notes = ['Upload complete', 'New comment', 'Changes saved']; let mi = 0; card('s5').querySelector('.again').addEventListener('click', () => toast($('.toasts'), notes[mi++ % 3])); }
+{ const cartName = n => n ? `Cart, ${n} items` : 'Cart, empty'; card('s6').querySelector('.again').addEventListener('click', () => setBadge($('.badged'), (+$('.badged').dataset.n || 0) + 1, cartName)); $('.badged').addEventListener('click', () => setBadge($('.badged'), 0, cartName)); }
+{ const nums = [1248, 3905, 12640, 980]; let ni = 0; odometer($('.odometer'), nums[0], { locale: 'en' }); card('s7').querySelector('.again').addEventListener('click', () => odometer($('.odometer'), nums[++ni % 4], { locale: 'en' })); }
+{ card('s8').querySelector('.again').addEventListener('click', () => drawTick($('.tick'))); drawTick($('.tick')); }
+</script></body></html>

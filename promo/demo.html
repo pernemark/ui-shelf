@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Promo pages · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#be123c}
+#p2 .stage{padding-inline:16px}
+.demo-scroll{width:100%;height:210px;overflow:auto;border-radius:12px;background:#efedf3}
+.half .wipe{margin:0;width:100%}.half .wipe .pic{height:96px}.half .wipe figcaption{font-weight:600;padding-top:4px}.old .wipe>*{animation:just-fade .5s}@keyframes just-fade{from{opacity:0}}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* P1 Magnetic button */
+.magnet { display: inline-block; --x: 0px; --y: 0px; }
+.magnet button { padding: 14px 26px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600;
+  translate: var(--x) var(--y); transition: translate .35s var(--ease-out); }
+.magnet button span { display: block;
+  translate: calc(var(--x) * .4) calc(var(--y) * .4); transition: translate .35s var(--ease-out); }
+
+/* P2 Text decode */
+.decode { min-height: 2.6em; margin: 0; font: 700 24px/1.3 ui-monospace, monospace; }   /* one width per letter: no jitter */
+.decode .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.decode i { font-style: normal; transition: color .25s; }
+.decode .hot { color: #f0641e; }
+.decode .pale { color: #f6c5ad; }
+
+/* P3 Carousel depth */
+.depth { position: relative; width: 280px; height: 170px; overflow: hidden; }
+.depth button { position: absolute; inset: 10px 85px 32px; display: flex; align-items: end; padding: 12px; border: 0; border-radius: 14px; color: #fff; font-weight: 700;
+  translate: calc(var(--o) * 76%); scale: calc(1 - var(--a) * .23); z-index: calc(5 - var(--a));
+  filter: blur(calc(var(--a) * 2px)); opacity: calc(1 - var(--a) * .4);
+  transition: translate .45s var(--ease-out), scale .45s var(--ease-out), filter .45s, opacity .45s; }
+.depth [aria-current="true"] { box-shadow: 0 10px 20px #0003; }
+.depth [data-far] { opacity: 0; visibility: hidden; }
+
+/* P4 Spotlight border */
+.spotlit { display: grid; gap: 4px; width: 230px; padding: 18px; border: 2px solid transparent; border-radius: 16px; color: #fff;
+  background: linear-gradient(#15171b 0 0) padding-box, radial-gradient(160px at var(--x, -200px) var(--y, -200px), #ff7a3c, #2f323a) border-box; }
+.spotlit b { font-size: 28px; line-height: 1.2; }
+.spotlit small { color: #ff9a68; font-weight: 700; }
+.spotlit b span { font-size: 14px; font-weight: 400; }
+
+/* P5 Scroll reveal stagger */
+.reveal { display: grid; gap: 8px; margin: 0; padding: 8px; list-style: none; }
+.reveal li { padding: 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal li { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes reveal { from { opacity: 0; translate: 0 24px; } }
+
+/* P6 Reveal with a mask */
+/* The picture is uncovered from the bottom up, then its caption */
+.wipe > * { animation: wipe .5s var(--ease-edge) backwards; }
+.wipe > * + * { animation-delay: .15s; }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html" aria-current="page">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">P</b><h1>Promo pages</h1><p>Home pages and campaigns that may show off a little. Use one per screen. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><div class="cards motion">
+<section class="card21" id="p1"><h3><span>P1</span>Magnetic button<small>Accent</small></h3><p>Bring a mouse near it. The label leans further than the button.</p><div class="stage"><span class="fx magnet"><button type="button"><span>Get started →</span></button></span>
+</div></section>
+<section class="card21" id="p2"><h3><span>P2</span>Text decode<small>Accent</small></h3><p>Letters scramble, then settle from left to right.</p><div class="stage"><h3 class="decode">Details make the product</h3>
+</div><button class="again" type="button">New headline</button></section>
+<section class="card21" id="p3"><h3><span>P3</span>Carousel depth<small>Accent</small></h3><p>Click a side card, or use the arrow keys.</p><div class="stage"><div class="fx depth" role="group" aria-label="Collections">
+  <button type="button" style="background:linear-gradient(#ffb066,#ee5414)">Halo</button>
+  <button type="button" style="background:linear-gradient(#9fb0ff,#3c50dc)">Orbit</button>
+  <button type="button" style="background:linear-gradient(#a5e3cc,#13826a)">Tide</button>
+  <button type="button" style="background:linear-gradient(#ffb3d2,#d43f85)">Bloom</button>
+  <button type="button" style="background:linear-gradient(#ffe29a,#dd9a1c)">Dune</button>
+</div>
+</div></section>
+<section class="card21" id="p4"><h3><span>P4</span>Spotlight border<small>Accent</small></h3><p>Move a mouse along the edges of the card.</p><div class="stage"><article class="spotlit"><small>PRO</small><b>$12 <span>/month</span></b><span>✓ Unlimited projects</span><span>✓ Cancel any time</span></article>
+</div></section>
+<section class="card21" id="p5"><h3><span>P5</span>Scroll reveal stagger<small>Accent</small></h3><p>Scroll inside the box.</p><div class="stage"><div class="demo-scroll" tabindex="0" role="region" aria-label="List that reveals on scroll"><ul class="fx reveal"><li>Behind the scenes</li><li>Voice recordings</li><li>Price list</li><li>Final edits</li><li>Spring lookbook</li><li>Studio playlist</li><li>Product shots</li><li>Launch notes</li></ul></div>
+</div></section>
+<section class="card21" id="p6"><h3><span>P6</span>Reveal with a mask<small>Rule</small></h3><p>A wipe, not a fade.</p><div class="pair"><div class="half old"><figure class="fx wipe"><div class="pic"></div><figcaption>New summer range</figcaption></figure></div><div class="half"><figure class="fx wipe"><div class="pic"></div><figcaption>New summer range</figcaption></figure></div></div><button class="again play" type="button" aria-label="Play tip 15">Play</button></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// P1 Magnetic button
+function magnetic(el, { reach = 60, pull = .28 } = {}) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();              // the wrapper never moves
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const near = !calm.matches && Math.abs(dx) < r.width / 2 + reach && Math.abs(dy) < r.height / 2 + reach;
+    el.style.setProperty('--x', near ? dx * pull + 'px' : '0px');
+    el.style.setProperty('--y', near ? dy * pull + 'px' : '0px');
+  }, { passive: true });
+}
+
+// P2 Text decode
+function decode(el, text, { ms = 1100, glyphs = 'ABCDEFX0123456789$%#@*<>=+' } = {}) {
+  clearInterval(el.decoding);
+  if (calm.matches) { el.textContent = text; return; }
+  const live = Object.assign(document.createElement('span'), { className: 'live', textContent: text });
+  const show = document.createElement('span'); show.ariaHidden = 'true';       // screen readers get the real text only
+  const letters = [...text].map(ch => show.appendChild(Object.assign(document.createElement('i'), { textContent: ch })));
+  el.replaceChildren(live, show);
+  const start = performance.now(), noise = () => glyphs[Math.random() * glyphs.length | 0];
+  const step = () => {
+    const front = (performance.now() - start) / ms * (letters.length + 8) - 8;
+    letters.forEach((s, i) => {
+      s.className = i < front ? '' : i < front + 6 ? 'hot' : 'pale';
+      s.textContent = i < front || text[i] === ' ' ? text[i] : noise();
+    });
+    if (front >= letters.length) { clearInterval(el.decoding); el.textContent = text; }
+  };
+  step(); el.decoding = setInterval(step, 50);
+}
+
+// P3 Carousel depth
+function carouselDepth(root) {
+  const cards = [...root.children], n = cards.length;
+  const go = to => cards.forEach((c, i) => {
+    let o = (i - to + n) % n; if (o > n / 2) o -= n;                    // shortest way round: -2 … 2
+    c.style.setProperty('--o', o); c.style.setProperty('--a', Math.abs(o));
+    c.toggleAttribute('data-far', Math.abs(o) > 1); c.setAttribute('aria-current', o === 0);
+  });
+  root.addEventListener('click', e => { const i = cards.indexOf(e.target.closest('button')); if (i >= 0) go(i); });
+  root.addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!by) return;
+    e.preventDefault(); const i = (cards.findIndex(c => c.ariaCurrent === 'true') + by + n) % n; go(i); cards[i].focus();
+  });
+  go(0);
+}
+
+// P4 Spotlight border
+function spotlight(card) {
+  card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect();
+    card.style.setProperty('--x', e.clientX - r.left + 'px'); card.style.setProperty('--y', e.clientY - r.top + 'px'); });
+  card.addEventListener('pointerleave', () => { card.style.removeProperty('--x'); card.style.removeProperty('--y'); });
+}
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ magnetic($('.magnet')); }
+{ const heads = ['Details make the product', 'Motion makes it feel real']; let hi = 0; card('p2').querySelector('.again').addEventListener('click', () => decode($('.decode'), heads[++hi % 2])); }
+{ carouselDepth($('.depth')); }
+{ spotlight($('.spotlit')); }
+{ onPlay('p6', () => again('p6', '.wipe')); }
+</script></body></html>

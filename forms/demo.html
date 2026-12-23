@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forms and settings · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#6d28d9}
+.half label span{font-weight:400;color:#5d5b66}
+.signup button,.bad button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}
+.pw0 button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}
+.faint button{display:block;width:100%;min-height:44px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px;background:#fff;text-align:left;padding:0 12px}.faint .on{background:#f1f0f4}.options label{background:#fff}.half .options label:not(:has(:checked)){font-weight:400}
+progress{width:100%;accent-color:#0f7a4f}
+#f10 .stage{align-content:center}#f10 output{min-height:24px;margin-top:8px}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* F3 Show the format first */
+.hint { margin: 0 0 4px; color: #5d5b66; font-size: 14px; }
+
+/* F4 Errors explain the fix */
+[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.error { margin: 4px 0 0; min-height: 1.5em; color: var(--danger); font-size: 14px; }
+
+/* F5 Password rules up front */
+.pw { display: flex; gap: 8px; }
+.pw button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.rules { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; color: #5d5b66; }
+.rules li::before { content: "○ "; }
+.rules .is-met { color: var(--ok); }
+.rules .is-met::before { content: "✓ "; }
+
+/* F6 Obvious selected state */
+.options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.options label { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.options input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1px solid var(--line); border-radius: 50%; }
+.options input:checked { border-color: var(--ink); background: var(--ink); }
+.options input:checked::before { content: "✓"; color: #fff; font-size: 14px; line-height: 1; }
+.options label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
+.options label:has(:focus-visible) { outline: 3px solid #4c6fff; outline-offset: 2px; }
+
+/* F8 Toggle squash */
+.switch { appearance: none; position: relative; width: 52px; height: 32px; margin: 0;
+  border-radius: 99px; background: #d6d5da; cursor: pointer; transition: background .3s; }
+.switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 23px;
+  border-radius: 99px; background: #fff; box-shadow: 0 1px 3px #0003;
+  transition: left .26s var(--ease-edge), right .26s var(--ease-edge) .14s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { left: 23px; right: 3px;
+  transition: right .26s var(--ease-edge), left .26s var(--ease-edge) .14s; }
+
+/* F9 Floating label */
+.float { position: relative; width: 260px; max-width: 100%; }
+.float input { width: 100%; height: 54px; padding: 0 14px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.float label { position: absolute; left: 10px; top: 15px; padding: 0 4px; line-height: 24px; background: #fff; color: #5d5b66; transform-origin: 0 50%; pointer-events: none;
+  transition: translate .2s var(--ease-out), scale .2s var(--ease-out), color .2s; }
+.float input:focus + label, .float input:not(:placeholder-shown) + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+.float input:autofill + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+
+/* F10 One-time code */
+.otp { --w: 40px; --g: 8px; position: relative; display: flex; gap: var(--g); width: calc(6 * var(--w) + 5 * var(--g)); margin-top: 8px; overflow: clip; overflow-clip-margin: 4px; }
+.otp i { flex: none; width: var(--w); height: 52px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; transition: background .12s; }
+.otp i.is-filled { background: #e3f4e9; }
+.otp b { position: absolute; inset: 0 auto 0 0; width: var(--w); border: 2px solid var(--ink); border-radius: 10px; opacity: 0; translate: calc(var(--at, 0) * (var(--w) + var(--g))) 0; transition: translate .12s var(--ease-out); }
+.otp:focus-within b { opacity: 1; }
+.otp input { position: absolute; inset: 0 auto 0 0; width: calc(100% + 60px); padding: 0 0 0 calc((var(--w) - 1ch) / 2); border: 0; outline: 0; background: none; color: var(--ink); caret-color: transparent;
+  font: 600 24px/52px ui-monospace, Menlo, Consolas, monospace; letter-spacing: calc(var(--w) + var(--g) - 1ch); }
+
+/* F11 Velocity tilt */
+.tilt { --thumb: 20px; position: relative; width: 260px; padding-top: 44px; }
+.tilt input { width: 100%; margin: 0; height: var(--thumb); accent-color: var(--ink); }
+.tilt output { position: absolute; top: 0; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+  translate: -50%; rotate: var(--deg, 0deg); transform-origin: 50% calc(100% + 6px); pointer-events: none; }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html" aria-current="page">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">F</b><h1>Forms and settings</h1><p>Everything people fill in, choose or switch: sign-in, checkout, settings. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><h2>The rules</h2><div class="cards compares">
+<section class="card21" id="f1"><h3><span>F1</span>Labels above inputs<small>Rule</small></h3><p>Type something, then ask yourself what the field was for.</p><div class="pair"><div class="half old"><input type="email" placeholder="Email"><br><br><input placeholder="Promo code"></div><div class="half"><label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required><label for="promo">Promo code</label>
+<input id="promo"></div></div></section>
+<section class="card21" id="f2"><h3><span>F2</span>Mark optional fields<small>Rule</small></h3><p>Which one can you skip?</p><div class="pair"><div class="half old"><label for="em1">Email</label><input id="em1" type="email"><label for="co1">Company</label><input id="co1"></div><div class="half"><label for="em2">Email</label><input id="em2" type="email"><label for="company">Company <span>(optional)</span></label>
+<input id="company" name="company" autocomplete="organization"></div></div></section>
+<section class="card21" id="f3"><h3><span>F3</span>Show the format first<small>Rule</small></h3><p>Write Christmas Day 2026 on both sides, then leave the field.</p><div class="pair"><div class="half old"><label for="start0">Start date</label><input id="start0"><p class="error"></p></div><div class="half"><label for="start">Start date</label>
+<p class="hint" id="start-hint">Day/month/year, like 25/12/2026</p>
+<input id="start" inputmode="numeric" aria-describedby="start-hint start-says">
+<p class="error" id="start-says" role="status"></p></div></div></section>
+<section class="card21" id="f4"><h3><span>F4</span>Errors explain the fix<small>Rule</small></h3><p>Type “sam@example” and press Sign up.</p><div class="pair"><div class="half old"><form class="bad" novalidate><label for="mail0">Email</label><input id="mail0" type="email"><p class="error"></p><button>Sign up</button></form></div><div class="half"><form class="signup">
+  <label for="mail">Email</label>
+  <input id="mail" name="mail" type="email" autocomplete="email" pattern=".+@.+\..+" required aria-describedby="mail-error">
+  <p class="error" id="mail-error" role="alert"></p>
+  <button>Sign up</button>
+</form></div></div></section>
+<section class="card21" id="f5"><h3><span>F5</span>Password rules up front<small>Rule</small></h3><p>Make up a password. Don’t use a real one.</p><div class="pair"><div class="half old"><form class="pw0"><label for="pw0">Create a password</label><input id="pw0" type="password" autocomplete="off"><p class="error"></p><button>Create account</button></form></div><div class="half"><label for="pw">Create a password</label>
+<div class="pw"><input id="pw" type="password" autocomplete="new-password" aria-describedby="pw-rules"><button type="button" aria-pressed="false">Show</button></div>
+<ul class="rules" id="pw-rules"><li>At least 12 characters</li><li>Not the word “password”</li></ul></div></div></section>
+<section class="card21" id="f6"><h3><span>F6</span>Obvious selected state<small>Rule</small></h3><p>Which plan is chosen?</p><div class="pair"><div class="half old"><div class="faint"><button type="button">Monthly</button><button type="button" class="on">Every 2 weeks</button><button type="button">One time</button></div></div><div class="half"><fieldset class="options"><legend>Choose a plan</legend>
+  <label><input type="radio" name="plan" value="month">Monthly</label>
+  <label><input type="radio" name="plan" value="weeks" checked>Every 2 weeks</label>
+  <label><input type="radio" name="plan" value="once">One time</label>
+</fieldset></div></div></section>
+<section class="card21" id="f7"><h3><span>F7</span>Show progress<small>Rule</small></h3><p>How much is left?</p><div class="pair"><div class="half old"><b>Payment</b><p>Card number</p><input aria-label="Card number"></div><div class="half"><p id="step">Step 2 of 3: Payment</p>
+<progress value="2" max="3" aria-labelledby="step"></progress><p>Card number</p><input aria-label="Card number"></div></div></section>
+</div></section>
+<section class="group"><h2>Motion</h2><div class="cards motion">
+<section class="card21" id="f8"><h3><span>F8</span>Toggle squash<small>Everyday</small></h3><p>Click it. The leading edge goes first, the trailing edge catches up.</p><div class="stage"><input class="fx switch" type="checkbox" role="switch" aria-label="Notifications">
+</div></section>
+<section class="card21" id="f9"><h3><span>F9</span>Floating label<small>Everyday</small></h3><p>Click the field, type, then empty it again.</p><div class="stage"><div class="fx float"><input id="float-mail" type="email" autocomplete="email" placeholder=" "><label for="float-mail">Email address</label></div>
+</div></section>
+<section class="card21" id="f10"><h3><span>F10</span>One-time code<small>Everyday</small></h3><p>Type six digits, delete some, or paste a code.</p><div class="stage"><label for="otp">Code from the text message</label>
+<div class="fx otp"><i></i><i></i><i></i><i></i><i></i><i></i><b></b><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+<output id="otp-says" for="otp"></output>
+</div></section>
+<section class="card21" id="f11"><h3><span>F11</span>Velocity tilt<small>Accent</small></h3><p>Drag fast, then stop dead.</p><div class="stage"><div class="fx tilt"><output></output><input type="range" min="0" max="100" value="20" aria-label="Volume"></div>
+</div></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// F3 Show the format first
+// '5.4.2026' gives a date; '31/02/2026' and half a date give null
+function readDate(text) {
+  const [, d, m, y] = text.trim().match(/^(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})$/) ?? [];
+  const date = new Date(y, m - 1, d);
+  return date.getDate() === +d && date.getMonth() === m - 1 ? date : null;
+}
+function sayDate(input, says, locale = 'en-GB') {
+  input.addEventListener('change', () => { const date = readDate(input.value);
+    input.setAttribute('aria-invalid', String(!!input.value && !date));
+    says.style.color = date ? 'var(--ok)' : '';
+    says.textContent = !input.value ? '' : date ? '✓ ' + date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      : 'Write the date as day/month/year, like 25/12/2026'; });
+}
+
+// F4 Errors explain the fix
+// messages: { mail: { valueMissing: '…', patternMismatch: '…' } }, keys from the browser's ValidityState
+function explainErrors(form, messages) {
+  const fields = [...form.querySelectorAll('input[aria-describedby]')];
+  const check = input => {
+    const mine = messages[input.name] ?? {}, why = Object.keys(mine).find(k => input.validity[k]);
+    const text = input.validity.valid ? '' : mine[why] ?? input.validationMessage;
+    document.getElementById(input.getAttribute('aria-describedby')).textContent = text;
+    input.setAttribute('aria-invalid', String(!!text));
+    return !text;
+  };
+  form.noValidate = true;                                       // our words instead of the browser's bubble
+  fields.forEach(f => {
+    f.addEventListener('blur', () => f.value && check(f));
+    f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && check(f));
+  });
+  form.addEventListener('submit', e => {
+    const wrong = fields.filter(f => !check(f));
+    if (wrong.length) { e.preventDefault(); wrong[0].focus(); }
+  });
+}
+
+// F5 Password rules up front
+// tests: one function per rule in the list, in the same order
+function passwordField(input, tests) {
+  const rules = document.getElementById(input.getAttribute('aria-describedby')).children, show = input.nextElementSibling;
+  input.addEventListener('input', () => tests.forEach((ok, i) => rules[i].classList.toggle('is-met', ok(input.value))));
+  show.addEventListener('click', () => { const on = input.type === 'password'; input.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', String(on)); });
+}
+
+// F10 One-time code
+// done(code) runs once the last digit is in.
+function codeField(root, done) {
+  const input = root.querySelector('input'), boxes = [...root.querySelectorAll('i')]; let sent = '';
+  const show = () => { boxes.forEach((b, i) => b.classList.toggle('is-filled', i < input.value.length));
+    root.style.setProperty('--at', Math.min(input.selectionStart, boxes.length - 1)); };
+  input.removeAttribute('maxlength');                                      // or a pasted "482 917" loses its last digit
+  input.addEventListener('input', () => {
+    const at = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+    input.value = input.value.replace(/\D/g, '').slice(0, boxes.length); input.setSelectionRange(at, at); show();
+    if (input.value.length === boxes.length && input.value !== sent) done(input.value);
+    sent = input.value;
+  });
+  for (const type of ['focus', 'click', 'keyup', 'select']) input.addEventListener(type, show);
+}
+
+// F11 Velocity tilt
+function velocityTilt(root, { max = 40, gain = .1, stiffness = 260, damping = 15 } = {}) {
+  const input = root.querySelector('input'), out = root.querySelector('output');
+  const at = () => (input.value - input.min) / (input.max - input.min);
+  let raf = 0, then, x = at(), v = 0, deg = 0, spin = 0;
+  const paint = () => { root.style.setProperty('--at', at()); out.textContent = input.value; };
+  const tick = now => {
+    const dt = then ? Math.min((now - then) / 1000, 1 / 30) : 1 / 60; then = now;
+    const next = at() * input.offsetWidth;
+    v += ((next - x) / dt - v) * .3; x = next;                     // smoothed px per second
+    const target = Math.max(-max, Math.min(max, -v * gain));       // lean back, away from travel
+    spin += ((target - deg) * stiffness - spin * damping) * dt; deg += spin * dt;
+    const rest = Math.abs(v) < 1 && Math.abs(deg) < .1 && Math.abs(spin) < 1;
+    root.style.setProperty('--deg', (rest ? 0 : deg) + 'deg');
+    raf = rest ? 0 : requestAnimationFrame(tick);
+  };
+  input.addEventListener('input', () => { paint();
+    if (!raf && !calm.matches) { then = 0; raf = requestAnimationFrame(tick); } });
+  x *= input.offsetWidth; paint();
+}
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ sayDate(document.querySelector('#start'), document.querySelector('#start-says'));
+start0.addEventListener('change', () => { start0.nextElementSibling.textContent = !start0.value || readDate(start0.value) ? '' : 'Invalid date'; }); }
+{ explainErrors(document.querySelector('.signup'), { mail: { valueMissing: 'Enter your email, like name@example.com', typeMismatch: 'Enter a valid email, like name@example.com', patternMismatch: 'Enter a valid email, like name@example.com' } });
+document.querySelector('.bad').addEventListener('submit', e => { e.preventDefault(); e.target.querySelector('.error').textContent = 'Invalid input'; });
+document.querySelector('.signup').addEventListener('submit', e => { if (!e.defaultPrevented) { e.preventDefault(); e.target.querySelector('button').textContent = 'Signed up'; } }); }
+{ passwordField(document.querySelector('#pw'), [v => v.length >= 12, v => v !== '' && !/password/i.test(v)]);
+document.querySelector('.pw0').addEventListener('submit', e => { e.preventDefault(); const ok = pw0.value.length >= 12 && !/password/i.test(pw0.value); e.target.querySelector('.error').textContent = ok ? '' : 'Password doesn’t meet requirements'; }); }
+{ document.querySelectorAll('.faint button').forEach(b => b.addEventListener('click', () => { document.querySelector('.faint .on').classList.remove('on'); b.classList.add('on'); })); }
+{ codeField($('.otp'), code => { $('#otp-says').textContent = `Got ${code}`; }); $('#otp').addEventListener('input', e => { if (e.target.value.length < 6) $('#otp-says').textContent = ''; }); }
+{ velocityTilt($('.tilt')); }
+</script></body></html>

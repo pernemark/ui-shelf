@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buttons and actions · UI catalogue</title>
+<style>
+/* Demo page only */
+*{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);--fg:#0b0a10;--bg:#fff;--card:#f6f5f8;--dim:#55535e;overflow-x:clip}
+[data-demo=dark]{color-scheme:dark}[data-demo=dark] body{--fg:#f5f3fa;--bg:#0b0a10;--card:#1d1b24;--dim:#b9b6c4}
+.top{background:var(--tab);color:#fff}.top>*{max-width:1240px;margin:auto;padding-inline:20px}.top a{color:inherit}
+.tabsrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:12px}.tabsrow a{flex:none;padding:8px 12px;border-radius:8px 8px 0 0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.tabsrow a:hover{background:#ffffff26}.tabsrow [aria-current]{background:var(--bg);color:var(--fg)}
+.head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding-block:22px;background:var(--bg);color:var(--fg);max-width:none!important;padding-inline:max(20px,calc(50vw - 600px))!important}
+.head b{grid-row:span 2;display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tab);color:#fff;font-size:42px;font-weight:800}.head h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}.head p{margin:0;color:var(--dim)}.head p a{color:inherit}
+.slow{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;grid-column:1/-1}.slow input{width:20px;height:20px;accent-color:var(--tab)}
+.group{max-width:1240px;margin:auto;padding:12px 20px 32px}.group>h2{margin:0 0 12px;font-size:22px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}.cards.compares{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));}.cards>.card21:only-child{grid-column:1/-1}
+.card21{display:grid;grid-template-rows:auto auto 1fr;padding:18px;border-radius:16px;background:var(--card);scroll-margin-top:16px}.motion .card21{min-height:330px}.card21:target{outline:3px solid var(--tab);outline-offset:3px}
+.card21>h3{position:relative;display:flex;gap:10px;align-items:baseline;margin:0;font-size:18px;line-height:1.3}.card21>h3 span{flex:none;padding:0 7px;border-radius:6px;background:var(--tab);color:#fff;font-size:14px;line-height:22px}.card21>h3 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--dim)}.card21>p{position:relative;margin:4px 0 0;font-size:15px;color:var(--dim)}
+.stage{display:grid;place-items:center;padding-block:16px}[data-demo=dark] .card21:not(#n7) .stage{background:#f8f6fb;color:#0b0a10;color-scheme:light;border-radius:12px;margin-top:12px;padding-inline:12px}
+button{font:inherit;cursor:pointer}.pic{height:90px;border-radius:6px;background:linear-gradient(120deg,#ffb25c,#ea4d14)}
+.again{position:relative;justify-self:end;border:0;background:none;color:inherit;text-decoration:underline;font-size:15px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.half{position:relative;padding:12px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light}.half::before{content:"After";display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.motion .half{overflow:hidden;height:190px;padding:34px 10px 10px;display:grid;place-items:center;font-size:14px}.motion .half::before{position:absolute;top:8px;left:12px;margin:0}.half:has(>.pop:not(.is-open),>dialog:not([open]))::after{content:"Press Play";position:absolute;inset:34px 0 0;display:grid;place-content:center;color:#6b7280;z-index:-1}.motion .half{isolation:isolate}
+@media(max-width:480px){.compares .pair{grid-template-columns:1fr}}
+:where(.compares .half label){display:block;font-weight:600}.compares .half input:not([type=checkbox],[type=radio]){width:100%;min-height:44px;padding:0 12px;border:1px solid #8a8892;border-radius:10px;background:#fff;font:inherit}.compares .half input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}
+.plain{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.note{min-height:1.5em;margin:6px 0;font-size:14px}
+:focus-visible{outline:3px solid #1f3fd6;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+body{--tab:#1d4ed8}
+.phone{height:250px;overflow:auto;border-radius:12px;background:#fff;display:flex;flex-direction:column}.steps{padding:12px}.steps p{margin:4px 0}.phone .plain{margin:0 12px;align-self:flex-start}.phone .cta-bar{margin-top:auto}
+#b2 .half button{min-height:44px;margin-bottom:6px;padding:0 14px;border:1px solid #0003;border-radius:10px;background:#fff}#b2 .half a{display:block;margin-top:10px}#b2 .half p{margin:4px 0 10px}
+.red{background:#b3261e}.close{display:flex;gap:6px;justify-content:flex-end}
+.go,.go0{min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.go0{background:#edebf0;color:#a9a7b0}#why{margin:6px 0 0;min-height:1.5em;color:#5d5b66;font-size:14px}
+.old .saved.is-saved,.old .saved.is-saved path{animation:none;transition:none}
+.half .swap{width:64px;height:64px;border:0;border-radius:16px;background:#edebf0;color:inherit}.old .swap svg{transition:none;filter:none;scale:1}
+.half .throw{width:60px;height:60px;border:0;border-radius:16px;background:#edebf0;color:#d9480f;display:grid;place-items:center}.old .throw.is-sent svg{animation:just-go .3s ease-in both,throw-back .3s var(--ease-out) .9s forwards}@keyframes just-go{to{translate:56px -56px;opacity:0}}
+
+/* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* B1 Main button in one spot */
+.cta-bar { position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #0001; }
+.cta-bar button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; }
+
+/* B3 Separate destructive actions */
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.actions button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; font: inherit; font-weight: 600; }
+.actions .save { background: var(--ink); color: #fff; }
+.actions .delete { padding: 0 8px; background: none; color: var(--danger); }
+
+/* B4 Explain disabled buttons */
+.go[aria-disabled="true"] { background: var(--soft); color: #5d5b66; cursor: not-allowed; }
+
+/* B5 Hold to confirm */
+.hold { --hold: 1400ms; position: relative; overflow: hidden; padding: 12px 40px; border: 0; border-radius: 10px;
+  background: #edebf0; color: #b3372f; font-weight: 600; touch-action: none; user-select: none;
+  transition: scale .2s var(--ease-pop), background .15s, color .15s; }
+.hold::before { content: ""; position: absolute; inset: 0; background: #ee4d4344;
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-edge); }
+.hold span { position: relative; }
+.hold.is-holding { scale: .97; }
+.hold.is-holding::before { transform: scaleX(1); transition: transform var(--hold) linear; }
+.hold.is-done { background: var(--danger); color: #fff; scale: 1.03; }
+
+/* B6 Button to progress */
+.morph { --v: 0; display: grid; place-items: center; width: 260px; height: 64px; position: relative; }
+.shell { position: relative; overflow: hidden; width: 120px; height: 44px; border-radius: 99px; background: var(--ink);
+  transition: width .35s var(--ease-out), height .35s var(--ease-out), background .15s; }
+.shell button { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: #fff; font-weight: 600; transition: opacity .15s .15s; }
+.fill { position: absolute; inset: 0; border-radius: 99px; background: var(--ink); opacity: 0;
+  translate: calc(var(--v) * 1% - 100%); transition: translate .2s linear; }
+.pct { position: absolute; right: 0; bottom: 4px; font-size: 12px; opacity: 0; transition: opacity .2s; }
+[data-state="busy"] .shell { width: 260px; height: 8px; background: var(--muted); }
+[data-state="busy"] .shell button { opacity: 0; transition-delay: 0s; }
+[data-state="busy"] .fill { opacity: 1; transition: translate .2s linear, opacity 0s .35s; }  /* after the morph */
+[data-state="busy"] .pct { opacity: 1; }
+
+/* B7 Pulse to confirm */
+/* The button turns green, the tick draws, one ring goes out */
+.saved { display: inline-flex; gap: 8px; align-items: center; padding: 12px 24px; border: 0; border-radius: 10px;
+  background: var(--ink); color: #fff; font-weight: 600; transition: background .15s; }
+.saved svg { display: none; }
+.saved.is-saved { background: #0f7a4f; animation: ring .4s var(--ease-out) .3s; }
+.saved.is-saved svg { display: block; }
+.saved.is-saved path { stroke-dasharray: 1 2; animation: check .2s var(--ease-edge) .1s backwards; }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes check { from { stroke-dashoffset: 1.01; } }
+@keyframes ring { from { box-shadow: 0 0 0 0 #0f7a4f99; } to { box-shadow: 0 0 0 10px #0f7a4f00; } }
+
+/* B8 Crossfade icons with blur */
+/* Both icons share one cell; one shrinks and blurs out while the other sharpens */
+.swap { display: grid; place-items: center; }
+.swap svg { grid-area: 1 / 1; transition: opacity .18s, scale .18s var(--ease-out), filter .18s; }
+.swap svg:last-child, .swap.is-on svg:first-child { opacity: 0; scale: .5; filter: blur(4px); }
+.swap.is-on svg:last-child { opacity: 1; scale: 1; filter: blur(0); }
+
+/* B9 Anticipation */
+/* Pull back for 180 ms, then go; a fresh icon fades in afterwards */
+.throw.is-sent svg { animation: throw .45s both, throw-back .3s var(--ease-out) .9s forwards; }
+@keyframes throw {
+  40% { translate: -5px 5px; scale: .88; opacity: 1; animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  100% { translate: 56px -56px; scale: 1; opacity: 0; }
+}
+@keyframes throw-back { from { translate: 0; scale: .5; opacity: 0; } to { translate: 0; scale: 1; opacity: 1; } }
+
+/* B10 Liquid heart */
+.heart { border: 0; background: none; }
+.heart .wave { fill: #fb4f52; }
+.heart .line { stroke: var(--ink); stroke-width: 1; transition: stroke .15s; }
+.heart .level { transform: translateY(23px); transition: transform .25s var(--ease-edge); }
+.heart[aria-pressed="true"] .level { transform: translateY(2px); transition: transform .65s cubic-bezier(.4, .3, .5, 1); }
+.heart[aria-pressed="true"] .wave { animation: slosh .7s ease-out; }
+.heart[aria-pressed="true"] .line { stroke: #d9363c; transition-delay: .5s; }
+.heart[aria-pressed="true"] svg { animation: swell .6s var(--ease-out); }
+@keyframes slosh { from { transform: translateX(0) scaleY(1.3); } to { transform: translateX(-12px) scaleY(1); } }
+@keyframes swell { 30% { scale: 1.09; } }
+</style></head><body>
+<header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html" aria-current="page">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">B</b><h1>Buttons and actions</h1><p>Anything people press to make something happen: save, send, delete, like. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
+<main>
+<section class="group"><h2>The rules</h2><div class="cards compares">
+<section class="card21" id="b1"><h3><span>B1</span>Main button in one spot<small>Rule</small></h3><p>Press Continue a few times without moving the pointer.</p><div class="pair"><div class="half old"><div class="phone"><div class="steps"><b>Address</b><p>Where should we send it?</p></div><button class="plain next" type="button">Continue</button></div></div><div class="half"><div class="phone"><div class="steps"><b>Address</b><p>Where should we send it?</p></div><div class="cta-bar"><button class="next" type="button">Continue</button></div></div></div></div></section>
+<section class="card21" id="b2"><h3><span>B2</span>Buttons say what happens<small>Rule</small></h3><p>You want to keep it. Which one do you press?</p><div class="pair"><div class="half old"><b>Are you sure?</b><p>This will cancel your subscription.</p><button>Cancel</button> <button>OK</button> <a href="#">Click here</a></div><div class="half"><b>Cancel your subscription?</b>
+<p>The delivery on the 14th will not be sent.</p>
+<button>Keep subscription</button> <button>Cancel subscription</button>
+<a href="/size-guide.pdf">Download size guide (PDF)</a></div></div></section>
+<section class="card21" id="b3"><h3><span>B3</span>Separate destructive actions<small>Rule</small></h3><p>Which one is easier to hit by mistake?</p><div class="pair"><div class="half old"><div class="close"><button class="plain red" type="button">Delete</button><button class="plain" type="button">Save</button></div></div><div class="half"><div class="actions"><button class="delete" type="button">Delete</button><button class="save">Save</button></div></div></div></section>
+<section class="card21" id="b4"><h3><span>B4</span>Explain disabled buttons<small>Rule</small></h3><p>Press Continue, or reach it with Tab.</p><div class="pair"><div class="half old"><label><input type="checkbox" id="terms0"> I agree to the terms</label><button class="go0" disabled>Continue</button></div><div class="half"><label><input type="checkbox" id="terms"> I agree to the terms</label>
+<button class="go" aria-describedby="why">Continue</button>
+<p id="why" role="status"></p></div></div></section>
+</div></section>
+<section class="group"><h2>Motion</h2><div class="cards motion">
+<section class="card21" id="b5"><h3><span>B5</span>Hold to confirm<small>Everyday</small></h3><p>Press and let go early, then hold for the full 1.4 seconds.</p><div class="stage"><button class="hold" type="button"><span>Hold to delete</span></button>
+</div></section>
+<section class="card21" id="b6"><h3><span>B6</span>Button to progress<small>Everyday</small></h3><p>Click it. The button becomes the bar, then turns back.</p><div class="stage"><div class="fx morph" data-state="idle">
+  <div class="shell"><span class="fill"></span><button type="button">Upload ↑</button></div>
+  <output class="pct"></output>
+</div>
+</div></section>
+<section class="card21" id="b7"><h3><span>B7</span>Pulse to confirm<small>Rule</small></h3><p>Same save. One of them feels saved.</p><div class="pair"><div class="half old"><button class="fx saved" type="button"><svg viewBox="0 0 16 16" width="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5" pathLength="1"/></svg><span>Save</span></button><span class="live" role="status"></span></div><div class="half"><button class="fx saved" type="button"><svg viewBox="0 0 16 16" width="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5" pathLength="1"/></svg><span>Save</span></button><span class="live" role="status"></span></div></div><button class="again play" type="button" aria-label="Play tip 11">Play</button></section>
+<section class="card21" id="b8"><h3><span>B8</span>Crossfade icons with blur<small>Rule</small></h3><p>A morph, not a glitch.</p><div class="pair"><div class="half old"><button class="fx swap" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#0f7a4f" stroke-width="2.5"><path d="m5 13 4.5 4.5L19 7"/></svg></button></div><div class="half"><button class="fx swap" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#0f7a4f" stroke-width="2.5"><path d="m5 13 4.5 4.5L19 7"/></svg></button></div></div><button class="again play" type="button" aria-label="Play tip 13">Play</button></section>
+<section class="card21" id="b9"><h3><span>B9</span>Anticipation<small>Rule</small></h3><p>A tiny wind-up, then it goes.</p><div class="pair"><div class="half old"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div><div class="half"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div></div><button class="again play" type="button" aria-label="Play tip 6">Play</button></section>
+<section class="card21" id="b10"><h3><span>B10</span>Liquid heart<small>Accent</small></h3><p>Click it. It fills, sloshes and settles.</p><div class="stage"><button class="fx heart" type="button" aria-pressed="false" aria-label="Save to favourites">
+  <svg viewBox="0 0 24 24" width="72" fill="none">
+    <clipPath id="heart"><path d="M12 21C12 21 3 14.5 3 8.5A4.6 4.6 0 0 1 12 6.8A4.6 4.6 0 0 1 21 8.5C21 14.5 12 21 12 21Z"/></clipPath>
+    <g clip-path="url(#heart)"><g class="level"><path class="wave" d="M-12 0q3-3 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-12Z"/></g></g>
+    <path class="line" d="M12 21C12 21 3 14.5 3 8.5A4.6 4.6 0 0 1 12 6.8A4.6 4.6 0 0 1 21 8.5C21 14.5 12 21 12 21Z"/>
+  </svg>
+</button>
+</div></section>
+</div></section>
+</main>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// B4 Explain disabled buttons
+// missing() returns the reason in words, or '' when all is well. field is where to send people.
+function explainDisabled(btn, missing, field) {
+  const why = document.getElementById(btn.getAttribute('aria-describedby'));
+  const update = () => { why.textContent = missing(); btn.setAttribute('aria-disabled', String(!!missing())); };
+  field.addEventListener('change', update);
+  btn.addEventListener('click', e => { if (missing()) { e.preventDefault(); field.focus(); } });
+  update();
+}
+
+// B5 Hold to confirm
+function holdToConfirm(btn, onConfirm, { ms = 1400, ask = () => confirm('Delete this item?') } = {}) {
+  let timer;
+  btn.style.setProperty('--hold', ms + 'ms');
+  const finish = () => { stop(); btn.classList.add('is-done'); onConfirm(); };
+  const start = () => { if (timer || btn.classList.contains('is-done')) return;
+    btn.classList.add('is-holding'); timer = setTimeout(finish, ms); };
+  const stop = () => { clearTimeout(timer); timer = 0; btn.classList.remove('is-holding'); };
+  btn.addEventListener('pointerdown', e => e.button === 0 && start());
+  for (const t of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) btn.addEventListener(t, stop);
+  const isKey = e => e.key === ' ' || e.key === 'Enter';
+  btn.addEventListener('keydown', e => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) start(); } });
+  btn.addEventListener('keyup', e => { if (isKey(e)) { e.preventDefault(); stop(); } });
+  // Screen readers and voice control click without holding: ask in words instead.
+  btn.addEventListener('click', e => { if (e.detail === 0 && ask()) finish(); });
+}
+
+// B6 Button to progress
+// task(report) returns a promise and calls report(0..100) as it goes.
+function buttonToProgress(root, task) {
+  const btn = root.querySelector('button'), pct = root.querySelector('.pct'), label = btn.textContent;
+  const report = v => { root.style.setProperty('--v', v); pct.textContent = Math.round(v) + '%'; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  btn.addEventListener('click', async () => {
+    if (root.dataset.state === 'busy') return;
+    report(0); root.dataset.state = 'busy'; btn.setAttribute('aria-disabled', 'true');
+    let text = 'Done ✓';
+    try { await task(report); report(100); await wait(400); } catch { text = 'Try again'; }
+    btn.textContent = text; root.dataset.state = 'idle'; btn.removeAttribute('aria-disabled');
+    if (text !== 'Try again') { await wait(1500); btn.textContent = label; }
+  });
+}
+
+// B7 Pulse to confirm
+// Call it when the server has confirmed the save, not on the click.
+function markSaved(btn, { text = 'Saved', ms = 1600 } = {}) {
+  const label = btn.querySelector('span'), live = btn.nextElementSibling;
+  btn.dataset.label ??= label.textContent; clearTimeout(btn.back);
+  label.textContent = live.textContent = text; btn.classList.add('is-saved');
+  btn.back = setTimeout(() => { label.textContent = btn.dataset.label; live.textContent = ''; btn.classList.remove('is-saved'); }, ms);
+}
+
+// B9 Anticipation
+// Play the throw. Send at once; don't wait for the icon.
+const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn.classList.add('is-sent'); };
+
+// B10 Liquid heart
+const toggleHeart = b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.ariaPressed !== 'true'));
+
+// Demo page only
+const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
+const again = (id, sel) => both(id, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = id => both(id, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
+function slow(e) { if ($('#slow')?.checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+$('.tabsrow [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+{ const STEPS = [['Address', 'Where should we send it?'], ['Delivery', 'Home delivery takes two days. Pick-up takes three. Evening delivery is possible in larger towns.'], ['Payment', 'Card or invoice.']];
+both('b1', h => { let n = 0; h.querySelector('.next').addEventListener('click', () => { n = (n + 1) % 3; h.querySelector('.steps b').textContent = STEPS[n][0]; h.querySelector('.steps p').textContent = STEPS[n][1]; }); }); }
+{ card('b2').querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault())); }
+{ explainDisabled(document.querySelector('.go'), () => terms.checked ? '' : 'Accept the terms to continue', terms);
+terms0.addEventListener('change', () => { document.querySelector('.go0').disabled = !terms0.checked; }); }
+{ holdToConfirm($('.hold'), () => setTimeout(() => $('.hold').classList.remove('is-done'), 1200)); }
+{ buttonToProgress($('.morph'), async report => { for (let v = 0; v <= 100; v += 4) { report(v); await wait(60); } }); }
+{ onPlay('b7', () => both('b7', h => markSaved(h.querySelector('.saved')))); both('b7', h => h.querySelector('.saved').addEventListener('click', e => markSaved(e.currentTarget))); }
+{ onPlay('b8', () => both('b8', h => h.querySelector('.swap').classList.toggle('is-on'))); both('b8', h => h.querySelector('.swap').addEventListener('click', e => e.currentTarget.classList.toggle('is-on'))); }
+{ onPlay('b9', () => both('b9', h => throwIcon(h.querySelector('.throw')))); both('b9', h => h.querySelector('.throw').addEventListener('click', e => throwIcon(e.currentTarget))); }
+{ toggleHeart($('.heart')); }
+</script></body></html>
