@@ -26,7 +26,7 @@
 
 /* The card */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(160px, 22%)), 1fr)); gap: 20px 12px; margin: 0; padding: 0; list-style: none; }
-.card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: #fff; }
 .card h2 { margin: 0; font-size: 16px; }
 .card h2 a { color: inherit; text-decoration: none; }
 .card p { margin: 0; }
@@ -99,6 +99,21 @@ a.add { background: var(--soft); color: var(--ink); }
   <div class="added"><span role="status"></span><a href="/checkout">Checkout →</a></div>
 </main>
 <script>
+// change() hides, adds, removes or reorders the cards. They are matched by data-id, so it may also redraw them.
+function glide(grid, change) {
+  const place = c => { const a = c.getBoundingClientRect(), g = grid.getBoundingClientRect(); return { x: a.left - g.left, y: a.top - g.top }; };
+  const shown = () => [...grid.children].filter(c => c.offsetParent);
+  const from = new Map(shown().map(c => [c.dataset.id, place(c)]));       // mid-move, this is where the card is now
+  shown().forEach(c => c.gliding?.cancel());
+  change();
+  if (!from.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const c of shown()) {
+    const a = from.get(c.dataset.id), b = place(c);
+    c.gliding = c.animate(a ? { translate: [`${a.x - b.x}px ${a.y - b.y}px`, '0 0'] } : { opacity: [0, 1], scale: [.95, 1] },
+      { duration: 350, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+}
+
 // filters: { glass: { group: 'Material', label: 'Glass', test: p => … } }   sorts: { best: { label, by: (a, b) => … } }, first one is the default
 // add(product, colour) returns a promise.
 function collection(root, products, { filters, sorts, add, locale = 'en', currency = 'USD' }) {
@@ -133,7 +148,7 @@ function collection(root, products, { filters, sorts, add, locale = 'en', curren
 
   function show() {
     const list = found(), n = list.length, many = `${n} ${n === 1 ? 'product' : 'products'}`;
-    $('.grid').innerHTML = list.map(card).join('');
+    glide($('.grid'), () => { $('.grid').innerHTML = list.map(card).join(''); });      // cards that stay travel to their new place
     $('.count').textContent = on.size ? `${n} of ${products.length} products` : many;                          // 8
     if (!n) $('.count').textContent = 'No products match all of these. Remove a filter to see more.';
     $('.chips').innerHTML = [...on].map(f => `<button type="button" data-off="${esc(f)}"><span class="vh">Remove filter </span>${esc(filters[f].label)} ✕</button>`).join('')   // 10

@@ -43,6 +43,26 @@ This is not legal advice; check the rules where you sell.
 - **Also in the EU,** if you show reviews you must say whether and how you check that they come from real buyers. Fake reviews are banned.
 - A countdown or “only 2 left” must be true too.
 
+## More that suits a shop
+
+The other playbooks have the rest, with code. The first one is already built into the demo here.
+
+| Where | What | Details |
+| --- | --- | --- |
+| Product grid | Cards glide to their new place when people filter or sort | [Filter reflow](../ui-transitions/README.md#21-filter-reflow) |
+| Product grid | Names and prices show before the pictures | [Text before pictures](../ux-basics/README.md#14-text-before-pictures) |
+| Every page | The header shrinks on scroll and leaves room for products | [Sticky header shrink](../ui-transitions/README.md#25-sticky-header-shrink) |
+| Every page | The cart count pops when something is added | [Badge pop](../ui-transitions/README.md#27-badge-pop) |
+| Product page, phone | Sizes or sharing in a sheet from the bottom | [Bottom sheet spring](../ui-transitions/README.md#23-bottom-sheet-spring) |
+| Product page | Delivery and returns in sections that open | [Accordion glide](../ui-transitions/README.md#26-accordion-glide) |
+| Product page | Tabs for details, sizes and reviews | [Underline sweep](../ui-transitions/README.md#30-underline-sweep) |
+| Comparing products | Only the rows that differ | [Show only the differences](../ux-basics/README.md#16-show-only-the-differences) |
+| Cart | Remove at once, with Undo | [Undo, don’t confirm](../ux-basics/README.md#15-undo-dont-confirm) |
+| Checkout | Optional fields marked, formats shown first | [Mark optional fields](../ux-basics/README.md#18-mark-optional-fields), [Show the format first](../ux-basics/README.md#20-show-the-format-first) |
+| Account | Password rules up front, codes that paste properly | [Password rules](../ux-basics/README.md#17-password-rules-up-front), [One-time code](../ui-transitions/README.md#29-one-time-code-hop) |
+
+If the header and the filter bar both stick, put the filter bar just below the header: set its `top` to the header’s compact height, 56 px. On a phone, let only the filter bar stick.
+
 ## Prompt: upgrade a collection page
 
 ```text
@@ -57,6 +77,7 @@ Improve this shop's collection page. Keep the current look, components and colou
 8. A product count that updates with the filters, and one Clear all button.
 9. Sale price first and largest, the earlier price crossed out next to it, then the saving. The earlier price is the lowest of the last 30 days.
 10. Active filters as chips in the same sticky bar, each removable with one tap.
+When the grid is filtered or sorted, let the cards that stay glide to their new places in 350 ms.
 Keep filters and sorting in the URL. Everything works by keyboard, and count changes are announced to screen readers. All text goes in the translation files.
 ```
 
@@ -107,7 +128,7 @@ Plain HTML, CSS and JavaScript with no library. In a real shop the server should
 
 /* The card */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(160px, 22%)), 1fr)); gap: 20px 12px; margin: 0; padding: 0; list-style: none; }
-.card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: #fff; }
 .card h2 { margin: 0; font-size: 16px; }
 .card h2 a { color: inherit; text-decoration: none; }
 .card p { margin: 0; }
@@ -172,6 +193,21 @@ a.add { background: var(--soft); color: var(--ink); }
 Prices are whole cents. Products look like this: `{ id, name, url, price, was, rating, reviews, sold, added, bestseller, needs, colours: [{ name, hex, image, inUse, price }] }`. `was` is the lowest price of the last 30 days, `sold` is recent sales, and `needs` is what must be chosen first, such as `'size'`.
 
 ```js
+// change() hides, adds, removes or reorders the cards. They are matched by data-id, so it may also redraw them.
+function glide(grid, change) {
+  const place = c => { const a = c.getBoundingClientRect(), g = grid.getBoundingClientRect(); return { x: a.left - g.left, y: a.top - g.top }; };
+  const shown = () => [...grid.children].filter(c => c.offsetParent);
+  const from = new Map(shown().map(c => [c.dataset.id, place(c)]));       // mid-move, this is where the card is now
+  shown().forEach(c => c.gliding?.cancel());
+  change();
+  if (!from.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const c of shown()) {
+    const a = from.get(c.dataset.id), b = place(c);
+    c.gliding = c.animate(a ? { translate: [`${a.x - b.x}px ${a.y - b.y}px`, '0 0'] } : { opacity: [0, 1], scale: [.95, 1] },
+      { duration: 350, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+}
+
 // filters: { glass: { group: 'Material', label: 'Glass', test: p => … } }   sorts: { best: { label, by: (a, b) => … } }, first one is the default
 // add(product, colour) returns a promise.
 function collection(root, products, { filters, sorts, add, locale = 'en', currency = 'USD' }) {
@@ -206,7 +242,7 @@ function collection(root, products, { filters, sorts, add, locale = 'en', curren
 
   function show() {
     const list = found(), n = list.length, many = `${n} ${n === 1 ? 'product' : 'products'}`;
-    $('.grid').innerHTML = list.map(card).join('');
+    glide($('.grid'), () => { $('.grid').innerHTML = list.map(card).join(''); });      // cards that stay travel to their new place
     $('.count').textContent = on.size ? `${n} of ${products.length} products` : many;                          // 8
     if (!n) $('.count').textContent = 'No products match all of these. Remove a filter to see more.';
     $('.chips').innerHTML = [...on].map(f => `<button type="button" data-off="${esc(f)}"><span class="vh">Remove filter </span>${esc(filters[f].label)} ✕</button>`).join('')   // 10
@@ -277,6 +313,6 @@ Collection page rules for this shop
 The ten upgrades come from “10 collection page upgrades (to make shopping easier)” (65 seconds), about Black Friday for online shops. The video doesn’t name its author.
 
 - **From the video:** the ten upgrades, the reasons shoppers like them and how each one looks. It shows no code and gives no figures for how much they help, so measure the effect in your own shop.
-- **Added here:** the order to do them in, the limits, the price and review rules, the prompt and the code.
+- **Added here:** the gliding cards (from another video, see the transitions playbook), the order to do them in, the limits, the price and review rules, the prompt and the code.
 - **Tested:** in desktop Chromium with mouse, touch emulation and keyboard, and at phone width. Safari, Firefox, real phones and screen readers are untested. The script needs a browser from 2024 or later (`Object.groupBy`).
 - **Text in the code** is sample English. Move it to your translation files.
