@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twenty UI transitions and ten motion tips</title>
-<meta name="claude:search" content="Live demo of twenty interface transitions and ten before-and-after motion tips, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twenty UI transitions and seventeen motion tips</title>
+<meta name="claude:search" content="Live demo of twenty interface transitions and seventeen before-and-after motion tips, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0b0a10;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -227,7 +227,7 @@ h2,section>p,.again{position:relative}#s13 .stage{padding-inline:16px}[data-demo
 .row button { width: 36px; height: 36px; border: 0; background: none; color: #8a8892; }
 .rows .is-going { grid-template-rows: 0fr; pointer-events: none; }                     /* the gap closes */
 .is-going .fold { background: #fde4e2; transform: perspective(500px) rotateX(-80deg); opacity: 0; }  /* the row folds */
-/* Ten tips: the same code as the README */
+/* Tips: the same code as the README */
 /* 1. Rows 50 ms apart; from the eighth on they arrive together, so a long list never keeps people waiting */
 .cascade li { animation: row-in .3s var(--ease-out) backwards; animation-delay: calc(min(sibling-index() - 1, 7) * 50ms); }
 @keyframes row-in { from { opacity: 0; translate: 0 10px; } }
@@ -258,7 +258,44 @@ h2,section>p,.again{position:relative}#s13 .stage{padding-inline:16px}[data-demo
 .crisp[open] { animation: crisp .2s var(--ease-out); }
 @keyframes crisp { from { opacity: 0; scale: .96; } }
 
-/* Ten tips: demo layout, and the "before" versions to avoid */
+/* 11. The button turns green, the tick draws, one ring goes out */
+.saved { display: inline-flex; gap: 8px; align-items: center; padding: 12px 24px; border: 0; border-radius: 10px;
+  background: var(--ink); color: #fff; font-weight: 600; transition: background .15s; }
+.saved svg { display: none; }
+.saved.is-saved { background: #0f7a4f; animation: ring .4s var(--ease-out) .3s; }
+.saved.is-saved svg { display: block; }
+.saved.is-saved path { stroke-dasharray: 1 2; animation: check .2s var(--ease-edge) .1s backwards; }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes check { from { stroke-dashoffset: 1.01; } }
+@keyframes ring { from { box-shadow: 0 0 0 0 #0f7a4f99; } to { box-shadow: 0 0 0 10px #0f7a4f00; } }
+
+/* 12. The browser moves and resizes the same card; its contents keep their shape */
+.grows .more { display: none; }
+.grows.is-open .more { display: block; }
+::view-transition-group(grows) { animation-duration: .3s; animation-timing-function: var(--ease-out); }
+::view-transition-old(grows), ::view-transition-new(grows) { height: 100%; object-fit: cover; object-position: top left; }
+
+/* 13. Both icons share one cell; one shrinks and blurs out while the other sharpens */
+.swap { display: grid; place-items: center; }
+.swap svg { grid-area: 1 / 1; transition: opacity .18s, scale .18s var(--ease-out), filter .18s; }
+.swap svg:last-child, .swap.is-on svg:first-child { opacity: 0; scale: .5; filter: blur(4px); }
+.swap.is-on svg:last-child { opacity: 1; scale: 1; filter: blur(0); }
+
+/* 14. Springs back when the finger lets go */
+.band { overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.band > * { transition: translate .4s var(--ease-out); }
+.band.is-dragging > * { transition: none; }
+
+/* 15. The picture is uncovered from the bottom up, then its caption */
+.wipe > * { animation: wipe .5s var(--ease-edge) backwards; }
+.wipe > * + * { animation-delay: .15s; }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* 16. Open with showModal(): the page behind steps back */
+.staged::backdrop { background: #0b0a1080; backdrop-filter: blur(4px); animation: dim .2s; }
+@keyframes dim { from { opacity: 0; } }
+
+/* Tips: demo layout, and the "before" versions to avoid */
 header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 0}.tips-head h2{font-size:36px}.tips-head p{margin:6px 0 0;max-width:60ch}
 .tips{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));padding-top:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .half{position:relative;overflow:hidden;height:190px;padding:34px 10px 10px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light;display:grid;place-items:center;font-size:14px}
@@ -274,8 +311,15 @@ header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 
 .old .cascade li{animation-delay:0s}.old .switch::before,.old .switch:checked::before{transition:left .26s var(--ease-edge),right .26s var(--ease-edge)}
 .old .throw.is-sent svg{animation:just-go .3s ease-in both,throw-back .3s var(--ease-out) .9s forwards}@keyframes just-go{to{translate:56px -56px;opacity:0}}
 .old .arrive>*{animation:none}.old .moves{transition-timing-function:linear}.old .crisp[open]{animation:jiggle .6s}@keyframes jiggle{0%{opacity:0;scale:.6}40%{opacity:1;scale:1.12}60%{scale:.94}80%{scale:1.03}}
+.half .grows{width:100%;padding:10px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #0001,0 6px 18px #0001;font-size:13px;line-height:1.35}.half .grows:not(.is-open){width:70%}.half .grows p{margin:3px 0 0}.half .grows .pic{height:26px;margin-top:6px}
+.half .swap{width:64px;height:64px;border:0;border-radius:16px;background:#edebf0;color:inherit}.half .band{width:100%;height:140px;border-radius:12px;background:#dddbe2;font-weight:600;line-height:32px}.half .band>*{padding:0 14px;background:#fff}
+.half .wipe{margin:0;width:100%}.half .wipe .pic{height:96px}.half .wipe figcaption{font-weight:600;padding-top:4px}
+.wall{position:absolute;inset:34px 8px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wall i{border-radius:8px;background:#f3a77c}.wall i:nth-child(3n+2){background:#8aace6}.wall i:nth-child(3n){background:#bcc57f}
+.box{position:relative;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 8px 24px #0003;font-weight:600;visibility:hidden}.is-staged .box{visibility:visible}.is-staged .dim{position:absolute;inset:0;background:#0b0a1080;backdrop-filter:blur(4px);animation:dim .2s}
+.keys{position:relative;width:100%;line-height:30px}.keys span{position:relative;display:block;padding-left:10px}.keys::before{content:"";position:absolute;inset:0 0 auto;height:30px;border-radius:8px;background:#e6e4ea;translate:0 calc(var(--at,0)*30px)}.old .keys::before{transition:translate .35s var(--ease-edge)}
+.old .saved.is-saved,.old .saved.is-saved path,.old .swap svg{animation:none;transition:none}.old .swap svg{filter:none;scale:1}.old .wipe>*{animation:just-fade .5s}@keyframes just-fade{from{opacity:0}}
 [data-demo=dark] .tips-head p{color:#b9b6c4}
-</style></head><body><header><h1>Twenty UI transitions and ten motion tips</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first. The <a href="#tips">ten tips</a> are at the end, before and after.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
+</style></head><body><header><h1>Twenty UI transitions and seventeen motion tips</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first. The <a href="#tips">seventeen tips</a> are at the end, before and after.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
 <section id="s1"><h2>1. Toggle squash</h2><p>Click it. The leading edge goes first, the trailing edge catches up.</p><div class="stage"><input class="fx switch" type="checkbox" role="switch" aria-label="Notifications">
 </div></section>
 <section id="s2"><h2>2. Hold to confirm</h2><p>Press and let go early, then hold for the full 1.4 seconds.</p><div class="stage"><button class="hold" type="button"><span>Hold to delete</span></button>
@@ -370,17 +414,24 @@ header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 
 </ul>
 </div><button class="again" id="b20" type="button">Restore rows</button></section>
 </main>
-<div class="tips-head" id="tips"><h2>Ten tips for how motion feels</h2><p>Same movement on both sides. Press Play and compare.</p></div><main class="tips">
-<section class="tip" id="t1"><h2>Tip 1. Stagger list rows</h2><p>50 ms apart, not all at once.</p><div class="pair"><div class="half old"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div><div class="half"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div></div><button class="again play" type="button" aria-label="Play tip 1">Play</button></section>
-<section class="tip" id="t2"><h2>Tip 2. Quick dropdowns</h2><p>200 ms, not 700.</p><div class="pair"><div class="half old"><div class="fx pop" style="--in:.7s;--out:.7s">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 2">Play</button></section>
-<section class="tip" id="t3"><h2>Tip 3. Shorter exits</h2><p>Same entrance. Watch it leave.</p><div class="pair"><div class="half old"><div class="fx pop toastlike" style="--in:.3s;--out:.3s">Saved to library ✓</div></div><div class="half"><div class="fx pop toastlike" style="--in:.3s;--out:.21s">Saved to library ✓</div></div></div><button class="again play" type="button" aria-label="Play tip 3">Play</button></section>
-<section class="tip" id="t4"><h2>Tip 4. Popovers start at 95%</h2><p>Not from zero.</p><div class="pair"><div class="half old"><div class="fx pop" style="--from:0">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 4">Play</button></section>
-<section class="tip" id="t5"><h2>Tip 5. Squash and stretch</h2><p>The knob stretches while it moves.</p><div class="pair"><div class="half old"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div><div class="half"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div></div><button class="again play" type="button" aria-label="Play tip 5">Play</button></section>
-<section class="tip" id="t6"><h2>Tip 6. Anticipation</h2><p>A tiny wind-up, then it goes.</p><div class="pair"><div class="half old"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div><div class="half"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div></div><button class="again play" type="button" aria-label="Play tip 6">Play</button></section>
-<section class="tip" id="t7"><h2>Tip 7. Follow-through</h2><p>The card lands first. Its contents catch up.</p><div class="pair"><div class="half old"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div><div class="half"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div></div><button class="again play" type="button" aria-label="Play tip 7">Play</button></section>
-<section class="tip" id="t8"><h2>Tip 8. Move in arcs</h2><p>Tossed into the cart, not dragged.</p><div class="pair"><div class="half old"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div><div class="half"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div></div><button class="again play" type="button" aria-label="Play tip 8">Play</button></section>
-<section class="tip" id="t9"><h2>Tip 9. Ease in and out for moves</h2><p>Linear stops dead. This one slows down.</p><div class="pair"><div class="half old"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div><div class="half"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div></div><button class="again play" type="button" aria-label="Play tip 9">Play</button></section>
-<section class="tip" id="t10"><h2>Tip 10. No bounce on everyday UI</h2><p>A delete dialog should not jiggle.</p><div class="pair"><div class="half old"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div><div class="half"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div></div><button class="again play" type="button" aria-label="Play tip 10">Play</button></section>
+<div class="tips-head" id="tips"><h2>Seventeen tips for how motion feels</h2><p>Same movement on both sides. Press Play and compare.</p></div><main class="tips">
+<section class="tip" id="t1"><h2>Tip 1. Stagger list rows</h2><p>50 ms apart, not all at once.</p><div class="pair"><div class="half old"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div><div class="half"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div></div><button class="again play" data-tip="1" type="button" aria-label="Play tip 1">Play</button></section>
+<section class="tip" id="t2"><h2>Tip 2. Quick dropdowns</h2><p>200 ms, not 700.</p><div class="pair"><div class="half old"><div class="fx pop" style="--in:.7s;--out:.7s">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" data-tip="2" type="button" aria-label="Play tip 2">Play</button></section>
+<section class="tip" id="t3"><h2>Tip 3. Shorter exits</h2><p>Same entrance. Watch it leave.</p><div class="pair"><div class="half old"><div class="fx pop toastlike" style="--in:.3s;--out:.3s">Saved to library ✓</div></div><div class="half"><div class="fx pop toastlike" style="--in:.3s;--out:.21s">Saved to library ✓</div></div></div><button class="again play" data-tip="3" type="button" aria-label="Play tip 3">Play</button></section>
+<section class="tip" id="t4"><h2>Tip 4. Popovers start at 95%</h2><p>Not from zero.</p><div class="pair"><div class="half old"><div class="fx pop" style="--from:0">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" data-tip="4" type="button" aria-label="Play tip 4">Play</button></section>
+<section class="tip" id="t5"><h2>Tip 5. Squash and stretch</h2><p>The knob stretches while it moves.</p><div class="pair"><div class="half old"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div><div class="half"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div></div><button class="again play" data-tip="5" type="button" aria-label="Play tip 5">Play</button></section>
+<section class="tip" id="t6"><h2>Tip 6. Anticipation</h2><p>A tiny wind-up, then it goes.</p><div class="pair"><div class="half old"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div><div class="half"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div></div><button class="again play" data-tip="6" type="button" aria-label="Play tip 6">Play</button></section>
+<section class="tip" id="t7"><h2>Tip 7. Follow-through</h2><p>The card lands first. Its contents catch up.</p><div class="pair"><div class="half old"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div><div class="half"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div></div><button class="again play" data-tip="7" type="button" aria-label="Play tip 7">Play</button></section>
+<section class="tip" id="t8"><h2>Tip 8. Move in arcs</h2><p>Tossed into the cart, not dragged.</p><div class="pair"><div class="half old"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div><div class="half"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div></div><button class="again play" data-tip="8" type="button" aria-label="Play tip 8">Play</button></section>
+<section class="tip" id="t9"><h2>Tip 9. Ease in and out for moves</h2><p>Linear stops dead. This one slows down.</p><div class="pair"><div class="half old"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div><div class="half"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div></div><button class="again play" data-tip="9" type="button" aria-label="Play tip 9">Play</button></section>
+<section class="tip" id="t10"><h2>Tip 10. No bounce on everyday UI</h2><p>A delete dialog should not jiggle.</p><div class="pair"><div class="half old"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div><div class="half"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div></div><button class="again play" data-tip="10" type="button" aria-label="Play tip 10">Play</button></section>
+<section class="tip" id="t11"><h2>Tip 11. Pulse to confirm</h2><p>Same save. One of them feels saved.</p><div class="pair"><div class="half old"><button class="fx saved" type="button"><svg viewBox="0 0 16 16" width="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5" pathLength="1"/></svg><span>Save</span></button><span class="live" role="status"></span></div><div class="half"><button class="fx saved" type="button"><svg viewBox="0 0 16 16" width="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5" pathLength="1"/></svg><span>Save</span></button><span class="live" role="status"></span></div></div><button class="again play" data-tip="11" type="button" aria-label="Play tip 11">Play</button></section>
+<section class="tip" id="t12"><h2>Tip 12. Expand the same element</h2><p>The card grows. It isn’t replaced.</p><div class="pair"><div class="half old"><article class="grows"><b>Project brief</b><p>Launch the spring range.</p><div class="more"><div class="pic"></div><p>Photos by Friday, copy by Monday.</p></div></article></div><div class="half"><article class="grows"><b>Project brief</b><p>Launch the spring range.</p><div class="more"><div class="pic"></div><p>Photos by Friday, copy by Monday.</p></div></article></div></div><button class="again play" data-tip="12" type="button" aria-label="Play tip 12">Play</button></section>
+<section class="tip" id="t13"><h2>Tip 13. Crossfade icons with blur</h2><p>A morph, not a glitch.</p><div class="pair"><div class="half old"><button class="fx swap" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#0f7a4f" stroke-width="2.5"><path d="m5 13 4.5 4.5L19 7"/></svg></button></div><div class="half"><button class="fx swap" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#0f7a4f" stroke-width="2.5"><path d="m5 13 4.5 4.5L19 7"/></svg></button></div></div><button class="again play" data-tip="13" type="button" aria-label="Play tip 13">Play</button></section>
+<section class="tip" id="t14"><h2>Tip 14. Rubber-band past the edge</h2><p>Drag both lists down, past their top.</p><div class="pair"><div class="half old"><div class="fx band"><div>One<br>Two<br>Three<br>Four<br>Five<br>Six<br>Seven<br>Eight</div></div></div><div class="half"><div class="fx band"><div>One<br>Two<br>Three<br>Four<br>Five<br>Six<br>Seven<br>Eight</div></div></div></div></section>
+<section class="tip" id="t15"><h2>Tip 15. Reveal with a mask</h2><p>A wipe, not a fade.</p><div class="pair"><div class="half old"><figure class="fx wipe"><div class="pic"></div><figcaption>New summer range</figcaption></figure></div><div class="half"><figure class="fx wipe"><div class="pic"></div><figcaption>New summer range</figcaption></figure></div></div><button class="again play" data-tip="15" type="button" aria-label="Play tip 15">Play</button></section>
+<section class="tip" id="t16"><h2>Tip 16. Stage the focus</h2><p>The page behind steps back.</p><div class="pair"><div class="half old"><div class="wall"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="box">Rename project</div></div><div class="half"><div class="wall"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dim"></div><div class="box">Rename project</div></div></div><button class="again play" data-tip="16" type="button" aria-label="Play tip 16">Play</button></section>
+<section class="tip" id="t17"><h2>Tip 17. Used most, animates least</h2><p>Three quick key presses. Only one keeps up.</p><div class="pair"><div class="half old"><div class="fx keys" aria-hidden="true"><span>New file</span><span>Open recent</span><span>Search</span><span>Settings</span></div></div><div class="half"><div class="fx keys" aria-hidden="true"><span>New file</span><span>Open recent</span><span>Search</span><span>Settings</span></div></div></div><button class="again play" data-tip="17" type="button" aria-label="Play tip 17">Play</button></section>
 </main>
 <script>
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -648,7 +699,7 @@ async function collapseRow(li) {
   li.remove();
 }
 
-// Ten tips
+// Tips
 // 6. Play the throw. Send at once; don't wait for the icon.
 const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn.classList.add('is-sent'); };
 
@@ -665,6 +716,34 @@ function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
     const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
     return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - .6 * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
   }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
+}
+
+// 11. Call it when the server has confirmed the save, not on the click.
+function markSaved(btn, { text = 'Saved', ms = 1600 } = {}) {
+  const label = btn.querySelector('span'), live = btn.nextElementSibling;
+  btn.dataset.label ??= label.textContent; clearTimeout(btn.back);
+  label.textContent = live.textContent = text; btn.classList.add('is-saved');
+  btn.back = setTimeout(() => { label.textContent = btn.dataset.label; live.textContent = ''; btn.classList.remove('is-saved'); }, ms);
+}
+
+// 12. change() switches the element between small and large.
+function growSame(el, change) {
+  if (calm.matches || !document.startViewTransition) return change();
+  el.style.viewTransitionName = 'grows';
+  document.startViewTransition(change).finished.finally(() => { el.style.viewTransitionName = ''; });
+}
+
+// 14. For surfaces you drag yourself. give: 0 is a hard stop, .55 feels like a phone.
+function rubberBand(box, { give = .55 } = {}) {
+  const track = box.firstElementChild; let d, y = 0;
+  const end = () => Math.min(0, box.clientHeight - track.offsetHeight);
+  const soft = over => (1 - 1 / (over * give / box.clientHeight + 1)) * box.clientHeight;      // the further, the harder
+  const set = to => { y = to; track.style.translate = `0 ${y}px`; };
+  box.addEventListener('pointerdown', e => { if (e.button) return; d = { y: e.clientY, from: y }; box.setPointerCapture(e.pointerId); box.classList.add('is-dragging'); });
+  box.addEventListener('pointermove', e => { if (!d) return;
+    const to = d.from + e.clientY - d.y, min = end();
+    set(to > 0 ? soft(to) : to < min ? min - soft(min - to) : to); });
+  for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, () => { if (!d) return; d = null; box.classList.remove('is-dragging'); set(Math.max(end(), Math.min(0, y))); });
 }
 
 const $ = s => document.querySelector(s);
@@ -688,14 +767,22 @@ $('#b18').addEventListener('click', () => drawTick($('.tick'))); drawTick($('.ti
 const rows = $('.rows').innerHTML; $('#b20').addEventListener('click', () => { $('.rows').innerHTML = rows; });
 $('.rows').addEventListener('click', e => { const li = e.target.closest('button')?.closest('li'); if (li) collapseRow(li); });
 load(); $('.again').addEventListener('click', load);
-// Ten tips: Play buttons
+// Tips: Play buttons
 const both = (n, f) => document.querySelectorAll(`#t${n} .half`).forEach(f), again = (n, sel) => both(n, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
 const peek = n => both(n, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
 const plays = { 1: () => again(1, '.cascade'), 2: () => peek(2), 3: () => peek(3), 4: () => peek(4),
   5: () => both(5, h => { const s = h.querySelector('.switch'); s.checked = !s.checked; }), 6: () => both(6, h => throwIcon(h.querySelector('.throw'))), 7: () => again(7, '.arrive'),
   8: () => both(8, h => { flyArc(h.querySelector('.item'), h.querySelector('.cart'), h.matches('.old') ? { lift: 0 } : {}); const n = h.querySelector('.n'); n.textContent = +n.textContent + 1; }),
   9: () => both(9, h => { const s = h.querySelector('.seg'); s.style.setProperty('--at', s.style.getPropertyValue('--at') === '2' ? 0 : 2); }),
-  10: () => both(10, h => { const x = h.querySelector('dialog'); clearTimeout(x.t); x.open = false; x.offsetWidth; x.open = true; x.t = setTimeout(() => { x.open = false; }, 1800); }) };
-document.querySelectorAll('.play').forEach((b, i) => b.addEventListener('click', plays[i + 1]));
+  10: () => both(10, h => { const x = h.querySelector('dialog'); clearTimeout(x.t); x.open = false; x.offsetWidth; x.open = true; x.t = setTimeout(() => { x.open = false; }, 1800); }),
+  11: () => both(11, h => markSaved(h.querySelector('.saved'))),
+  12: () => { const [a, z] = document.querySelectorAll('#t12 .grows'); growSame(z, () => { a.classList.toggle('is-open'); z.classList.toggle('is-open'); }); },
+  13: () => both(13, h => h.querySelector('.swap').classList.toggle('is-on')), 15: () => again(15, '.wipe'),
+  16: () => both(16, h => { h.classList.add('is-staged'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('is-staged'), 2200); }),
+  17: () => { for (let k = 1; k <= 3; k++) setTimeout(() => both(17, h => { const e = h.querySelector('.keys'); e.style.setProperty('--at', (+(e.style.getPropertyValue('--at') || 0) + 1) % 4); }), k * 140); } };
+document.querySelectorAll('.play').forEach(b => b.addEventListener('click', plays[b.dataset.tip]));
+both(14, h => rubberBand(h.querySelector('.band'), h.matches('.old') ? { give: 0 } : {}));
+both(11, h => h.querySelector('.saved').addEventListener('click', e => markSaved(e.currentTarget)));
+both(13, h => h.querySelector('.swap').addEventListener('click', e => e.currentTarget.classList.toggle('is-on')));
 both(6, h => h.querySelector('.throw').addEventListener('click', e => throwIcon(e.currentTarget)));
 </script></body></html>

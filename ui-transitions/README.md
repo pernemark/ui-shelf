@@ -1,6 +1,6 @@
 # High-craft UI transitions playbook
 
-AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code. [Ten tips](#ten-tips-for-how-motion-feels) then cover how any motion should feel.
+AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code. [Seventeen tips](#seventeen-tips-for-how-motion-feels) then cover how any motion should feel.
 
 ## Pick by the job
 
@@ -948,9 +948,9 @@ async function collapseRow(li) {
 
 </details>
 
-## Ten tips for how motion feels
+## Seventeen tips for how motion feels
 
-The transitions above say what moves. These ten say how: they apply to any of the twenty, and to plain menus, lists and dialogs too. Tips 1 to 4, 9 and 10 are safe defaults everywhere. Keep 5 to 8 for moments that deserve some character.
+The transitions above say what moves. These say how: they apply to any of the twenty, and to plain menus, lists and dialogs too. **Read 17 first: it decides whether to animate at all.** Tips 1 to 4, 9, 10, 13 and 16 are safe defaults. Keep the rest for moments that deserve some character.
 
 | # | Tip | Do this | Not this | Why |
 | --- | --- | --- | --- | --- |
@@ -964,6 +964,15 @@ The transitions above say what moves. These ten say how: they apply to any of th
 | 8 | Move in arcs | Objects that travel follow a curve | A straight line | Straight looks robotic; an arc looks tossed |
 | 9 | Ease in and out for moves | Speed up, then slow down | Linear | Linear motion is how you spot a beginner |
 | 10 | No bounce on everyday UI | Dialogs and menus arrive and stop | A delete dialog that jiggles | Bounce is for delight, not for decisions |
+| 11 | Pulse to confirm | The tick draws and one ring goes out | “Saved” just appears | People feel that it worked |
+| 12 | Expand the same element | The card itself grows into the detail | A new panel replaces it | The eye never loses it |
+| 13 | Crossfade icons with blur | Old icon shrinks and blurs out as the new one sharpens | A hard swap | A swap looks like a glitch; a blur looks like a morph |
+| 14 | Rubber-band past the edge | Resistance, then it springs back | A dead stop | A hard stop feels broken |
+| 15 | Reveal with a mask | A wipe uncovers the picture | A plain fade | It makes a real entrance |
+| 16 | Stage the focus | Dim and blur everything behind the dialog | Dialog and page compete | If everything is loud, nothing is |
+| 17 | The more it’s used, the less it animates | A command menu’s highlight moves instantly | Animating it on every key press | A nice effect once is a delay the hundredth time |
+
+The same video series goes on with Fitts’s law, Hick’s law and the Doherty threshold. Those are about using a screen, not moving things on it, so they are in the [UX basics playbook](../ux-basics/README.md).
 
 ### Limits worth keeping
 
@@ -971,15 +980,21 @@ The transitions above say what moves. These ten say how: they apply to any of th
 - **6:** a wind-up delays the move, so keep it under 200 ms and use it on one important action, such as Send. The action itself starts on the click.
 - **8:** arcs suit things that fly somewhere, such as a product into the cart. Menus, tabs and panels still move straight.
 - **9:** linear is still right where it shows real time or progress: progress bars, spinners and the fill in 2.
+- **11:** only for a save the person asked for, and only once it has really succeeded. Autosave stays quiet. For a payment or an order, use the bigger transition 18.
+- **14:** phones already do this when a page or list scrolls, so never rebuild scrolling for it. Use it on things you drag yourself: a bottom sheet, a photo viewer, a map.
+- **15:** run it from CSS, so the picture still shows if a script fails. One per screen, on the picture that matters.
+- **16:** only when people must deal with the dialog first. A menu or a toast doesn’t dim the page.
+- **17:** anything opened dozens of times a day or driven by the keyboard gets no motion, or under 100 ms.
 - **Which easing:** arriving uses `--ease-out`, moving from place to place uses `--ease-edge`, and `--ease-pop` is only for rewards.
 
 ### Where the tips and the transitions disagree
 
-The transitions show what three different videos do, and they don’t fully agree. The code above is unchanged. In a tool people use all day, follow the tips:
+The transitions show what different videos do, and they don’t fully agree. The code above is unchanged. In a tool people use all day, follow the tips:
 
 - **7, origin-aware menu** grows from 78% in 280 ms. That is expressive. For an everyday menu use 95%, 200 ms in and 140 ms out, and keep its `transform-origin`.
 - **2, 4 and 15** use `--ease-pop`, which overshoots a little. Swap it for `--ease-out` where bounce would feel out of place.
 - **4, tab pill glide** stretches its pill. If yours only slides, use `--ease-edge`.
+- **4 and 7 again:** tip 17 beats both. If people switch or open them all day long, make the change instant.
 
 ### Prompt: review the motion you already have
 
@@ -995,10 +1010,17 @@ Review every animation and transition in this project against these rules, list 
 8. Objects that fly to a target follow an arc.
 9. Things moving across the screen ease in and out. Linear only for progress, spinners and timers.
 10. No bounce or overshoot on dialogs, menus, forms or anything destructive.
+11. A save the person asked for confirms with a drawn tick and one pulse, after it has succeeded.
+12. Things that open into a larger view grow from the same element; nothing is swapped for a new panel.
+13. Icons that change state crossfade with scale and blur in under 200 ms.
+14. Custom drag surfaces resist past their edge and spring back. Leave native scrolling alone.
+15. One key picture per screen may be revealed with a wipe.
+16. Dialogs that need an answer dim the page behind them.
+17. Whatever is used most animates least. Remove motion from command menus, keyboard navigation and other things used dozens of times a day.
 Never delay the action itself for an animation, and honour prefers-reduced-motion.
 ```
 
-<details><summary>Code: the ten tips</summary>
+<details><summary>Code: tips 1 to 10</summary>
 
 Needs the shared setup above. Tip 5 is transition 1.
 
@@ -1064,6 +1086,90 @@ function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
 
 </details>
 
+<details><summary>Code: tips 11 to 17</summary>
+
+Needs the shared setup above. Tip 17 needs no code: leave the animation out. The slide for tip 12 uses `layoutId` from the Motion library for React. If your project already has Motion, use that; the code here does it with the browser’s own View Transitions.
+
+```html
+<!-- 11 --><button class="fx saved" type="button"><svg viewBox="0 0 16 16" width="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5" pathLength="1"/></svg><span>Save</span></button><span class="live" role="status"></span>
+<!-- 12 --><article class="grows"><b>Project brief</b><p>Launch the spring range.</p><div class="more"><div class="pic"></div><p>Photos by Friday, copy by Monday.</p></div></article>
+<!-- 13 --><button class="fx swap" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><svg viewBox="0 0 24 24" width="24" fill="none" stroke="#0f7a4f" stroke-width="2.5"><path d="m5 13 4.5 4.5L19 7"/></svg></button>
+<!-- 14 --><div class="fx band"><div>One<br>Two<br>Three<br>Four<br>Five<br>Six<br>Seven<br>Eight</div></div>
+<!-- 15 --><figure class="fx wipe"><div class="pic"></div><figcaption>New summer range</figcaption></figure>
+<!-- 16 --><dialog class="fx staged">Rename project</dialog>
+```
+
+```css
+/* 11. The button turns green, the tick draws, one ring goes out */
+.saved { display: inline-flex; gap: 8px; align-items: center; padding: 12px 24px; border: 0; border-radius: 10px;
+  background: var(--ink); color: #fff; font-weight: 600; transition: background .15s; }
+.saved svg { display: none; }
+.saved.is-saved { background: #0f7a4f; animation: ring .4s var(--ease-out) .3s; }
+.saved.is-saved svg { display: block; }
+.saved.is-saved path { stroke-dasharray: 1 2; animation: check .2s var(--ease-edge) .1s backwards; }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes check { from { stroke-dashoffset: 1.01; } }
+@keyframes ring { from { box-shadow: 0 0 0 0 #0f7a4f99; } to { box-shadow: 0 0 0 10px #0f7a4f00; } }
+
+/* 12. The browser moves and resizes the same card; its contents keep their shape */
+.grows .more { display: none; }
+.grows.is-open .more { display: block; }
+::view-transition-group(grows) { animation-duration: .3s; animation-timing-function: var(--ease-out); }
+::view-transition-old(grows), ::view-transition-new(grows) { height: 100%; object-fit: cover; object-position: top left; }
+
+/* 13. Both icons share one cell; one shrinks and blurs out while the other sharpens */
+.swap { display: grid; place-items: center; }
+.swap svg { grid-area: 1 / 1; transition: opacity .18s, scale .18s var(--ease-out), filter .18s; }
+.swap svg:last-child, .swap.is-on svg:first-child { opacity: 0; scale: .5; filter: blur(4px); }
+.swap.is-on svg:last-child { opacity: 1; scale: 1; filter: blur(0); }
+
+/* 14. Springs back when the finger lets go */
+.band { overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.band > * { transition: translate .4s var(--ease-out); }
+.band.is-dragging > * { transition: none; }
+
+/* 15. The picture is uncovered from the bottom up, then its caption */
+.wipe > * { animation: wipe .5s var(--ease-edge) backwards; }
+.wipe > * + * { animation-delay: .15s; }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* 16. Open with showModal(): the page behind steps back */
+.staged::backdrop { background: #0b0a1080; backdrop-filter: blur(4px); animation: dim .2s; }
+@keyframes dim { from { opacity: 0; } }
+```
+
+```js
+// 11. Call it when the server has confirmed the save, not on the click.
+function markSaved(btn, { text = 'Saved', ms = 1600 } = {}) {
+  const label = btn.querySelector('span'), live = btn.nextElementSibling;
+  btn.dataset.label ??= label.textContent; clearTimeout(btn.back);
+  label.textContent = live.textContent = text; btn.classList.add('is-saved');
+  btn.back = setTimeout(() => { label.textContent = btn.dataset.label; live.textContent = ''; btn.classList.remove('is-saved'); }, ms);
+}
+
+// 12. change() switches the element between small and large.
+function growSame(el, change) {
+  if (calm.matches || !document.startViewTransition) return change();
+  el.style.viewTransitionName = 'grows';
+  document.startViewTransition(change).finished.finally(() => { el.style.viewTransitionName = ''; });
+}
+
+// 14. For surfaces you drag yourself. give: 0 is a hard stop, .55 feels like a phone.
+function rubberBand(box, { give = .55 } = {}) {
+  const track = box.firstElementChild; let d, y = 0;
+  const end = () => Math.min(0, box.clientHeight - track.offsetHeight);
+  const soft = over => (1 - 1 / (over * give / box.clientHeight + 1)) * box.clientHeight;      // the further, the harder
+  const set = to => { y = to; track.style.translate = `0 ${y}px`; };
+  box.addEventListener('pointerdown', e => { if (e.button) return; d = { y: e.clientY, from: y }; box.setPointerCapture(e.pointerId); box.classList.add('is-dragging'); });
+  box.addEventListener('pointermove', e => { if (!d) return;
+    const to = d.from + e.clientY - d.y, min = end();
+    set(to > 0 ? soft(to) : to < min ? min - soft(min - to) : to); });
+  for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, () => { if (!d) return; d = null; box.classList.remove('is-dragging'); set(Math.max(end(), Math.min(0, y))); });
+}
+```
+
+</details>
+
 ## Rules for all of them
 
 - **Motion explains something.** Each one shows where a thing came from, what it became or how far along it is. If it explains nothing, cut it.
@@ -1104,6 +1210,8 @@ Motion rules for this project
   - Popovers start at 95% size with a fade, never from 0. List rows enter 50 ms apart.
   - Arrivals ease out; moves across the screen ease in and out; linear only for progress.
   - No bounce on dialogs, menus, forms or anything destructive.
+  - Whatever is used most animates least: no motion on command menus or keyboard navigation.
+  - A card that opens grows from itself; icons crossfade with a blur; dialogs dim the page.
   - Objects that fly to a target follow an arc; a big send-off may wind up first (under 200 ms).
 - Different parts of one object move at different times. Never swap one element for another.
 - State changes on input; motion follows and can be interrupted.
@@ -1125,15 +1233,16 @@ Motion rules for this project
 
 ## Source and limits
 
-The names and what each one does come from three short videos:
+The names and what each one does come from four short videos:
 
 - **1 to 10:** "10 high-craft transitions AI won't give you unless you ask for them" (39 seconds) by Miles Yoon (@milesyoon on Instagram).
 - **11 to 20:** "10 more high-craft transitions AI won't give you unless you ask for them" (46 seconds). A comment shown in the video names @theecommguy as its author.
-- **Ten tips:** "10 design tips for better UI/UX" (46 seconds). The video doesn’t name its author.
+- **Tips 1 to 10:** "10 design tips for better UI/UX" (46 seconds). The video doesn’t name its author.
+- **Tips 11 to 17:** "10 design tips for better UI/UX" (50 seconds), whose slides are numbered 11 to 20. It doesn’t name its author either.
 
 What comes from where:
 
 - **From the videos:** the names, the spoken descriptions and the visible behaviour. Timings were read off the frames (24 and 30 per second), so each is good to about 40 ms, and the editor may have changed the speed.
-- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The first two videos show no code or settings. The third shows a few values on screen: 50 ms, 150 to 250 ms, 30% and 0.95. The limits, the easing choices and the review prompt in the tips are added here.
-- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme switches at once.
+- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The first two videos show no code or settings. The other two show a few values on screen: 50 ms, 150 to 250 ms, 30% and 0.95. The limits, the easing choices and the review prompt in the tips are added here.
+- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme and the card in tip 12 switch at once.
 - **Text in the code** (labels, “Done”, “Try again”) is sample English. Move it to your translation files.
