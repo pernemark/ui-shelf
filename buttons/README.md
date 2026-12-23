@@ -18,6 +18,7 @@ Anything people press to make something happen: save, send, delete, like.
 | B8 | [Crossfade icons with blur](#b8-crossfade-icons-with-blur) | Old icon shrinks and blurs out as the new one sharpens | A hard swap | Rule |
 | B9 | [Anticipation](#b9-anticipation) | A tiny wind-up before a big move | It just leaves | Rule |
 | B10 | [Liquid heart](#b10-liquid-heart) | Saving or liking is a moment to reward | The icon repeats down a long list | Accent |
+| B11 | [Button morph](#b11-button-morph) | One press starts something that takes a moment: add to cart, save, send | You know how far along it is: use [Button to progress](#b6-button-to-progress). It takes over ten seconds: say what is happening | Everyday |
 
 The code uses the colours and curves from the [shared setup](../basics/README.md#shared-setup). Copy that once per project.
 
@@ -183,6 +184,8 @@ function holdToConfirm(btn, onConfirm, { ms = 1400, ask = () => confirm('Delete 
 
 The button becomes the progress bar, then turns back. In the video the label fades and the shape widens and thins into a track in about 350 ms. The fill and the percentage start after that. The return is described but not shown.
 
+No percentage to show, only a short wait? Use [Button morph](#b11-button-morph).
+
 ```text
 When the upload starts, morph the button itself into the progress bar: fade the label, then widen and thin the shape into a track over 350 ms. Start the fill only once the track has formed, and show the percentage under its right end. At 100% pause briefly, then morph back into the button showing "Done". On failure, morph back showing "Try again". Drive it from real progress and reserve the space so nothing around it moves.
 ```
@@ -337,6 +340,8 @@ The heart fills like a glass, sloshes, then settles. In the video a wavy red lev
 
 Give the clip path a different `id` for each heart on a page.
 
+On a product card, the smaller [Wishlist heart](../webshop/README.md#w14-wishlist-heart) fits better.
+
 ```text
 When the item is saved, fill the heart outline from the bottom like liquid: a wavy surface rises over about 600 ms, moving sideways as it goes. Swell the icon by about 9% early on. Turn the outline from black to red only as it fills up. Un-saving drains it in 250 ms. Use an SVG clip path and a button with aria-pressed.
 ```
@@ -372,6 +377,58 @@ const toggleHeart = b => b.addEventListener('click', () => b.setAttribute('aria-
 
 </details>
 
+### B11. Button morph
+
+**Everyday.** Use it when: one press starts something that takes a moment: add to cart, save, send. Skip it when: you know how far along it is: use [Button to progress](#b6-button-to-progress). It takes over ten seconds: say what is happening.
+
+The button shrinks to a circle with a spinner, then grows back in green with a tick and the result. In the video it shrinks in about 300 ms, the tick comes before the words, and the wait is about a second. While it is a circle, a second press does nothing, so nobody orders twice.
+
+The spinner stays for at least 600 ms, so a quick answer doesn’t flicker. If it fails, the button says so and can be pressed again. The server should ignore doubles too.
+
+```text
+When this button starts a request, let it show the wait itself. The label fades, the button shrinks to a circle with a spinner in 350 ms, and further presses do nothing. On success it grows back, turns green and shows a tick with what happened, such as "Added to cart", then returns to normal after 2.5 seconds. On failure it grows back with "Couldn't add it. Try again". Keep its space so nothing around it moves, keep the focus on it, and announce each step to screen readers.
+```
+
+<details><summary>Code</summary>
+
+```html
+<div class="fx loads">
+  <button type="button"><span>Add to cart</span></button>
+  <span class="says" role="status"></span>
+</div>
+```
+
+```css
+.loads { position: relative; width: 100%; max-width: 280px; height: 48px; }      /* keeps its place while the button shrinks */
+.loads button { position: relative; display: block; width: 100%; height: 100%; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 99px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: width .35s var(--ease-edge), background .25s; }
+.loads button span { transition: opacity .2s .15s; }
+.loads button::after { content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; border: 3px solid #fff5; border-top-color: #fff; border-radius: 50%; opacity: 0; transition: opacity .15s; }
+.loads[data-state="busy"] button { width: 48px; }
+.loads[data-state="busy"] button span { opacity: 0; transition: opacity .1s; }
+.loads[data-state="busy"] button::after { opacity: 1; animation: load-turn .8s linear infinite; }
+.loads[data-state="done"] button { background: var(--ok); }
+.loads[data-state="done"] button span::before { content: "✓ " / ""; }
+.loads .says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes load-turn { to { rotate: 1turn; } }
+```
+
+```js
+// work() returns a promise. The result is true when it went well.
+async function loadInside(box, work, { busy = 'Adding…', done = 'Added to cart', failed = 'Couldn’t add it. Try again', rest = 2500 } = {}) {
+  if (box.dataset.state === 'busy') return false;                       // a second press changes nothing
+  const label = box.querySelector('button span'), says = box.querySelector('.says'), first = box.dataset.label ??= label.textContent;
+  const show = (state, text) => { box.dataset.state = state; label.textContent = text || first; says.textContent = text; };
+  clearTimeout(box.timer); box.dataset.state = 'busy'; says.textContent = busy;
+  try { await Promise.all([work(), new Promise(r => setTimeout(r, 600))]); }
+  catch { show('failed', failed); return false; }
+  show('done', done); box.timer = setTimeout(() => show('idle', ''), rest);
+  return true;
+}
+```
+
+</details>
+
 ## Prompt: review what you already have
 
 ```text
@@ -388,6 +445,7 @@ Go through this project and check it against these rules. List what breaks them,
 ## Check before you ship
 
 - [ ] Every button says what happens, also when you read it on its own
+- [ ] On a slow connection, press every button that sends something twice: it is sent once
 - [ ] Click twice quickly: nothing is sent twice and nothing jumps
 - [ ] Go through every step on a phone: the main button hasn’t moved
 - [ ] Make the request fail: the button says so and works again

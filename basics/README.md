@@ -235,7 +235,7 @@ Exits take about 30% less time than entrances.
 
 **Do:** objects that travel follow a curve. **Don’t:** a straight line. **Why:** straight looks robotic; an arc looks tossed.
 
-For things that fly somewhere, such as a product into the cart. Menus, tabs and panels still move straight. Update the count on the click, not when the picture lands. Goes well with [Badge pop](../status/README.md#s6-badge-pop).
+For things that fly somewhere, such as a product into the cart. Menus, tabs and panels still move straight. Update the count on the click, not when the picture lands. Goes well with [Badge pop](../status/README.md#s6-badge-pop). In a shop, [Fly to cart](../webshop/README.md#w15-fly-to-cart) uses this code.
 
 ```text
 Objects that fly to a target follow an arc.
@@ -245,7 +245,7 @@ Objects that fly to a target follow an arc.
 
 ```js
 // A copy of el flies to target along an arc. Update the count on the click, not when it lands.
-function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
+function flyArc(el, target, { lift = 70, ms = 600, end = .4 } = {}) {
   if (calm.matches) return;
   const a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), ghost = el.cloneNode(true);
   const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
@@ -255,7 +255,7 @@ function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
   document.body.append(ghost);
   ghost.animate(Array.from({ length: 25 }, (_, i) => {
     const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
-    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - .6 * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
+    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - (1 - end) * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
   }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
 }
 ```

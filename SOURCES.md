@@ -1,6 +1,6 @@
 # Sources and limits
 
-The ideas come from eight short videos. Everything was rewritten, and most of the code is new. [Whole catalogue](README.md)
+The ideas come from nine short videos. Everything was rewritten, and most of the code is new. [Whole catalogue](README.md)
 
 | Video | Length | Author | Entries |
 | --- | --- | --- | --- |
@@ -12,17 +12,18 @@ The ideas come from eight short videos. Everything was rewritten, and most of th
 | “10 Design tips for better UI/UX”, part 2 | 50 s | A pinned comment shown in the video names @theecommguy | B1, F1, F4, N1, F7, F6, B3, S2, B4, R1 |
 | “10 design tips for better UX/UI”, slides 11 to 20 | 56 s | Not named | S1, S3, L1, F5, F2, B2, F3, R5, R6, L2 |
 | “10 collection page upgrades (to make shopping easier)” | 65 s | Not named | W1, W2, W3, W4, W5, W6, W7, W8, W9, W10 |
+| “My average convo with Claude” | 36 s | Not named | W11, W12, W13, W14, W15, B11, and the hover pictures in W5 |
 
 ## What comes from where
 
 - **From the videos:** the names, the reasons and the visible behaviour. Timings were read off the frames, so each is good to about 40 ms, and the editor may have changed the speed.
 - **Added here:** when to use or skip each one, the limits, the prompts, the code and the accessibility handling. Where the code does something differently from the video, the entry says so and why.
-- **No sales figures:** the webshop video gives none, so measure the effect in your own shop.
+- **No sales figures:** the webshop videos give none, so measure the effect in your own shop.
 
 ## What has been tested
 
 - All code ran in desktop Chromium with mouse and keyboard, at computer and phone width, and with reduced motion. Safari, Firefox, real phones and screen readers are untested.
-- Some effects need a recent browser. Without support they fall back quietly: menu items appear together instead of one by one, the theme and the card in L5 switch at once, the header in N2 goes straight to its compact form, and the rows in P5 just show. The webshop script needs a browser from 2024 or later (`Object.groupBy`).
+- Some effects need a recent browser. Without support they fall back quietly: menu items appear together instead of one by one, the theme and the card in L5 switch at once, the header in N2 goes straight to its compact form, the rows in P5 just show, and the quick view in W11 opens at once. The webshop script needs a browser from 2024 or later (`Object.groupBy`).
 - The demo of N1 acts it out inside a card; its code was tested on real pages.
 
 ## Good to know

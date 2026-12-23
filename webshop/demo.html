@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Webshop · UI catalogue</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Webshop · UI shelf</title>
 <style>
 /* Demo page only */
 * { box-sizing: border-box; } body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #0b0a10; background: #f6f5f8; } a { color: #2f4bd8; } body { background: #fff; }
@@ -8,6 +8,20 @@ body { --tab: #c2410c; }
 .tabsrow { display: flex; gap: 4px; max-width: 1240px; margin: auto; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: none; } .tabsrow a { flex: none; padding: 8px 12px; border-radius: 8px 8px 0 0; font-weight: 600; text-decoration: none; white-space: nowrap; } .tabsrow a:hover { background: #ffffff26; } .demo-top .tabsrow [aria-current] { background: #0b0a10; }
 
 /* The code from the README */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);      /* arrivals */
+  --ease-edge: cubic-bezier(.4, 0, .2, 1);       /* moves from place to place */
+  --ease-pop: cubic-bezier(.34, 1.4, .64, 1);    /* small overshoot, for rewards */
+  --ink: #0b0a10; --surface: #f8f6fb; --muted: #e6e4ea; --soft: #edebf0; --line: #8a8892;
+  --accent: #1fa74f; --danger: #b3261e; --ok: #0f7a4f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx *, .fx::before, .fx::after, .fx *::before, .fx *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+  }
+}
+
 .shop { --ink: #0b0a10; --muted: #5d5b66; --soft: #efedf3; --sale: #b3261e; max-width: 1200px; margin: auto; padding: 0 16px 96px; color: var(--ink); }
 :where(.shop) :is(button, select) { font: inherit; cursor: pointer; }
 .shop :focus-visible { outline: 3px solid #4c6fff; outline-offset: 2px; }
@@ -31,6 +45,10 @@ body { --tab: #c2410c; }
 .card h2 { margin: 0; font-size: 16px; }
 .card h2 a { color: inherit; text-decoration: none; }
 .card p { margin: 0; }
+.over { position: absolute; inset: 0 0 auto; aspect-ratio: 1; pointer-events: none; }      /* buttons on the picture */
+.over > * { pointer-events: auto; }
+.over .quick { position: absolute; bottom: 10px; left: 50%; translate: -50%; white-space: nowrap; }
+.over .wish { position: absolute; top: 4px; right: 4px; }
 
 /* 5. Two pictures: swipe on touch, hover with a mouse */
 .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 12px; background: var(--soft); aspect-ratio: 1; }
@@ -83,8 +101,72 @@ a.add { background: var(--soft); color: var(--ink); }
 .sheet input { width: 20px; height: 20px; accent-color: var(--ink); }
 .sheet .show { position: sticky; bottom: 0; min-height: 48px; margin-top: auto; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .shop * { transition-duration: .01ms !important; } }
+
+/* B11 Button morph */
+.loads { position: relative; width: 100%; max-width: 280px; height: 48px; }      /* keeps its place while the button shrinks */
+.loads button { position: relative; display: block; width: 100%; height: 100%; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 99px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: width .35s var(--ease-edge), background .25s; }
+.loads button span { transition: opacity .2s .15s; }
+.loads button::after { content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; border: 3px solid #fff5; border-top-color: #fff; border-radius: 50%; opacity: 0; transition: opacity .15s; }
+.loads[data-state="busy"] button { width: 48px; }
+.loads[data-state="busy"] button span { opacity: 0; transition: opacity .1s; }
+.loads[data-state="busy"] button::after { opacity: 1; animation: load-turn .8s linear infinite; }
+.loads[data-state="done"] button { background: var(--ok); }
+.loads[data-state="done"] button span::before { content: "✓ " / ""; }
+.loads .says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes load-turn { to { rotate: 1turn; } }
+
+/* W11 Quick view */
+.quick { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #fff; color: #0b0a10; font-weight: 600; box-shadow: 0 2px 10px #0003; }
+@media (hover: hover) { .quick:not(:focus-visible) { opacity: 0; transition: opacity .15s; } .card:hover .quick { opacity: 1; } }
+@media (hover: none) { .quick { display: none; } }
+
+.quick-view { width: min(100% - 32px, 760px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 16px; background: #fff; color: inherit; }
+.quick-view::backdrop { background: #0b0a1080; }
+.quick-view .inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; padding: 16px; }
+.quick-view .about { display: grid; gap: 12px; align-content: center; justify-items: start; }
+.quick-view .shut { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fffc; color: inherit; }
+.quick-view[open] .about > * { animation: quick-in .3s var(--ease-out) backwards; animation-delay: calc(.1s + sibling-index() * 40ms); }
+@keyframes quick-in { from { opacity: 0; translate: 0 8px; } }
+
+/* The card and its photo grow into the window. Closing is quicker. */
+::view-transition-group(quick-panel), ::view-transition-group(quick-photo) { animation-duration: .35s; animation-timing-function: var(--ease-out); }
+:root:not(:has(.quick-view[open]))::view-transition-group(quick-panel), :root:not(:has(.quick-view[open]))::view-transition-group(quick-photo) { animation-duration: .22s; }
+::view-transition-group(quick-panel) { overflow: clip; border-radius: 16px; background: #fff; }      /* solid all the way */
+::view-transition-old(quick-panel), ::view-transition-new(quick-panel) { height: 100%; object-fit: cover; object-position: top left; }
+
+/* W12 Colour sweep */
+.sweeps { display: grid; overflow: hidden; border-radius: 12px; }
+.sweeps img { grid-area: 1 / 1; display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+/* W13 Hover zoom */
+.zooms { display: grid; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: none; cursor: zoom-in; }
+.zooms img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transform-origin: var(--x, 50%) var(--y, 50%); transition: scale .3s var(--ease-out), transform-origin .15s ease-out; }
+.zooms.is-zoomed { touch-action: pinch-zoom; }      /* a finger moves the picture, not the page */
+.zooms.is-zoomed img { scale: 3; }
+
+/* W14 Wishlist heart */
+.wish { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(#fff 18px, #0000 19px); color: #e0352b; }
+.wish path { fill: #0000; stroke: #0b0a10; stroke-width: 2; stroke-linejoin: round; }
+.wish[aria-pressed="true"] path { fill: currentColor; stroke: currentColor; }
+.wish.is-new svg { animation: wish-pop .5s var(--ease-pop); }
+.wish.is-new::before { content: ""; position: absolute; inset: 4px; border: 2px solid; border-radius: 50%; opacity: 0; animation: wish-ring .5s var(--ease-out); }
+.wish.is-new::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; opacity: 0; animation: wish-dots .5s var(--ease-out) .08s;
+  box-shadow: 0 -28px, 20px -20px, 28px 0, 20px 20px, 0 28px, -20px 20px, -28px 0, -20px -20px; }
+@keyframes wish-pop { 0% { scale: .4; } 55% { scale: 1.3; } }
+@keyframes wish-ring { from { scale: .5; opacity: 1; } to { scale: 1.5; opacity: 0; } }
+@keyframes wish-dots { from { scale: .4; opacity: 1; } 60% { opacity: 1; } to { scale: 1.1; opacity: 0; } }
+.wish-note { position: fixed; inset: auto 0 24px; z-index: 10; width: fit-content; margin: auto; padding: 12px 20px; border-radius: 99px; background: #0b0a10; color: #fff; font-weight: 600; box-shadow: 0 0 0 2px #fff; pointer-events: none;
+  opacity: 0; translate: 0 8px; transition: opacity .2s, translate .2s; }
+.wish-note.is-on { opacity: 1; translate: 0; }
+
+/* Demo page only */
+.demo-top > div { height: 48px; padding-block: 0; } .demo-top div > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .demo-top b { display: inline-block; } .wish-note { bottom: 92px; } .demo-top .tabsrow { height: 48px; }
+@media (min-width: 700px) { .demo-top { position: sticky; top: -48px; z-index: 6; } .shop .tools { top: 48px; } .shop [id], .shop a, .shop button, .shop input { scroll-margin-top: 180px; } }
+.quick-view h2 { margin: 0; font-size: 24px; line-height: 1.2; } .quick-view p { margin: 0; } .quick-view legend { padding: 0; font-weight: 600; } .quick-view .swatches { margin: 0; } .quick-view .swatches div { margin-left: -8px; }
+.sizes { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; } .sizes label { display: grid; place-items: center; min-width: 48px; min-height: 44px; border: 1px solid #8a8892; border-radius: 10px; cursor: pointer; } .sizes input { position: absolute; opacity: 0; } .sizes :has(:checked) { background: #0b0a10; color: #fff; font-weight: 600; } .sizes :has(:focus-visible) { outline: 3px solid #4c6fff; outline-offset: 2px; } .ask { min-height: 1.5em; color: #b3261e; font-size: 14px; }
 </style></head><body>
-<header class="demo-top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html" aria-current="page">Webshop</a></nav><div><span>Demo shop with W1 to W10. Products, prices and ratings are made up. <a href="README.md">Prompts and code</a></span><b>Cart: <span id="cart">0</span></b></div></header>
+<header class="demo-top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html" aria-current="page">Webshop</a></nav><div><span>Demo shop with W1 to W15. Products, prices and ratings are made up. <a href="README.md">Prompts and code</a></span><b>Cart: <span id="cart">0</span></b></div></header>
 <main class="shop">
   <h1>All lamps</h1>
   <div class="tools">
@@ -97,6 +179,11 @@ a.add { background: var(--soft); color: var(--ink); }
   <p class="count" role="status"></p>
   <ul class="grid"></ul>
   <dialog class="sheet" aria-label="Filters"><form method="dialog"><div class="groups"></div><button class="show"></button></form></dialog>
+  <dialog class="fx quick-view" aria-labelledby="quick-name">
+  <div class="inside"><div class="photo"></div><div class="about"></div></div>
+  <button class="shut" type="button" aria-label="Close">✕</button>
+</dialog>
+  <p class="wish-note" role="status"></p>
   <div class="added"><span role="status"></span><a href="/checkout">Checkout →</a></div>
 </main>
 <script>
@@ -116,8 +203,8 @@ function glide(grid, change) {
 }
 
 // filters: { glass: { group: 'Material', label: 'Glass', test: p => … } }   sorts: { best: { label, by: (a, b) => … } }, first one is the default
-// add(product, colour) returns a promise.
-function collection(root, products, { filters, sorts, add, locale = 'en', currency = 'USD' }) {
+// add(product, colour) returns a promise. extras(product) may return more HTML for the card, such as W11 and W14 inside <div class="over">.
+function collection(root, products, { filters, sorts, add, extras = () => '', locale = 'en', currency = 'USD' }) {
   const $ = s => root.querySelector(s), url = new URL(location.href);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const money = n => new Intl.NumberFormat(locale, { style: 'currency', currency }).format(n / 100);
@@ -134,6 +221,7 @@ function collection(root, products, { filters, sorts, add, locale = 'en', curren
     return `<li class="card" data-id="${esc(p.id)}">
       <a class="shots" href="${esc(p.url)}" tabindex="-1" aria-hidden="true">${shots(c)}</a>
       ${sale ? '<span class="badge sale">Sale</span>' : p.bestseller ? '<span class="badge">★ Bestseller</span>' : ''}
+      ${extras(p)}
       <h2><a href="${esc(p.url)}">${esc(p.name)}</a></h2>
       ${p.reviews ? `<p class="rating"><span class="stars" style="--fill:${p.rating * 20}%" aria-hidden="true"></span>
         <span class="vh">Rated</span> ${p.rating.toLocaleString(locale, { minimumFractionDigits: 1 })} <span class="vh">out of 5, reviews:</span> (${p.reviews.toLocaleString(locale)})</p>` : ''}
@@ -184,6 +272,104 @@ function collection(root, products, { filters, sorts, add, locale = 'en', curren
   show();
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// R10 Move in arcs
+// A copy of el flies to target along an arc. Update the count on the click, not when it lands.
+function flyArc(el, target, { lift = 70, ms = 600, end = .4 } = {}) {
+  if (calm.matches) return;
+  const a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), ghost = el.cloneNode(true);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  ghost.removeAttribute('id'); ghost.inert = true; ghost.ariaHidden = 'true';
+  Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px',
+    margin: 0, zIndex: 99, pointerEvents: 'none' });
+  document.body.append(ghost);
+  ghost.animate(Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
+    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - (1 - end) * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
+  }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
+}
+
+// B11 Button morph
+// work() returns a promise. The result is true when it went well.
+async function loadInside(box, work, { busy = 'Adding…', done = 'Added to cart', failed = 'Couldn’t add it. Try again', rest = 2500 } = {}) {
+  if (box.dataset.state === 'busy') return false;                       // a second press changes nothing
+  const label = box.querySelector('button span'), says = box.querySelector('.says'), first = box.dataset.label ??= label.textContent;
+  const show = (state, text) => { box.dataset.state = state; label.textContent = text || first; says.textContent = text; };
+  clearTimeout(box.timer); box.dataset.state = 'busy'; says.textContent = busy;
+  try { await Promise.all([work(), new Promise(r => setTimeout(r, 600))]); }
+  catch { show('failed', failed); return false; }
+  show('done', done); box.timer = setTimeout(() => show('idle', ''), rest);
+  return true;
+}
+
+// W11 Quick view
+// fill(dialog) puts the product into the window. Both the card and the window need a picture.
+function quickView(card, dialog, fill) {
+  const name = (el, on) => { el.style.viewTransitionName = on ? 'quick-panel' : ''; el.querySelector('img').style.viewTransitionName = on ? 'quick-photo' : ''; };
+  const grow = (from, to, change) => {
+    if (calm.matches || !document.startViewTransition || !card.isConnected) return change();
+    name(from, true);
+    const t = document.startViewTransition(() => { name(from, false); change(); name(to, true); });
+    t.ready.catch(() => {}); t.finished.finally(() => name(to, false));
+  };
+  const close = () => dialog.open && grow(dialog, card, () => dialog.close());
+  dialog.oncancel = e => { e.preventDefault(); close(); };                                         // Escape
+  dialog.onclick = e => { if (e.target === dialog || e.target.closest('.shut')) close(); };        // outside, or the cross
+  grow(card, dialog, () => { fill(dialog); dialog.showModal(); });
+}
+
+// W12 Colour sweep
+async function sweepTo(box, src, alt, { fromLeft = false, ms = 450 } = {}) {
+  const next = box.next = new Image(); next.src = src; next.alt = alt;
+  await next.decode().catch(() => {});
+  if (box.next !== next) return;                       // they have picked another colour since
+  const old = [...box.querySelectorAll('img')]; box.append(next);
+  if (!calm.matches) await next.animate({ clipPath: [fromLeft ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)', 'inset(0)'] },
+    { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished;
+  old.forEach(i => i.remove());
+}
+
+// W13 Hover zoom
+function hoverZoom(box) {
+  let x = 50, y = 50;
+  const zoomed = () => box.classList.contains('is-zoomed'), keep = n => Math.min(100, Math.max(0, n));
+  const aim = (a, b) => { x = keep(a); y = keep(b); box.style.setProperty('--x', x + '%'); box.style.setProperty('--y', y + '%'); };
+  const at = e => { const b = box.getBoundingClientRect(); aim((e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * 100); };
+  const zoom = on => {
+    box.classList.toggle('is-zoomed', on); box.setAttribute('aria-pressed', on);
+    if (on) box.querySelectorAll('[data-large]').forEach(i => { i.src = i.dataset.large; delete i.dataset.large; });
+  };
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { at(e); zoom(true); } });
+  box.addEventListener('pointermove', e => { if (zoomed()) at(e); });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') zoom(false); });
+  box.addEventListener('click', e => { if (e.pointerType === 'mouse') return; if (e.pointerType) at(e); else aim(50, 50); zoom(!zoomed()); });      // a tap, or Enter
+  box.addEventListener('keydown', e => {
+    const step = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -15], ArrowDown: [0, 15] }[e.key];
+    if (step && zoomed()) { e.preventDefault(); aim(x + step[0], y + step[1]); }
+  });
+}
+
+// W14 Wishlist heart
+// save(on) returns a promise. The heart changes at once and goes back if saving fails.
+async function toggleWish(btn, note, save) {
+  const on = btn.getAttribute('aria-pressed') !== 'true', turn = btn.turn = (btn.turn ?? 0) + 1;
+  const set = v => { btn.setAttribute('aria-pressed', v); btn.classList.toggle('is-new', v && on); };
+  const say = text => { note.textContent = text; note.classList.add('is-on'); clearTimeout(note.timer); note.timer = setTimeout(() => note.classList.remove('is-on'), 2500); };
+  set(on);
+  try { await save(on); if (btn.turn === turn) say(on ? 'Saved to wishlist' : 'Removed from wishlist'); }
+  catch { if (btn.turn === turn) { set(!on); say('Couldn’t save that. Please try again.'); } }
+}
+
+// W15 Fly to cart
+// Needs flyArc() from Move in arcs
+function flyToCart(photo, cart) {
+  const at = cart.getBoundingClientRect();
+  if (calm.matches || at.bottom <= 0 || at.top >= innerHeight) return;           // the cart is out of view
+  flyArc(photo, cart, { lift: 90, ms: 700, end: Math.min(1, 40 / photo.offsetWidth) });
+  cart.animate({ scale: [1, 1.25, 1] }, { duration: 300, delay: 640, easing: 'ease-out' });
+}
+
 // Demo data: made-up lamps with drawn pictures
 const COL = { sand: ['Sand', '#e3cfa4'], clay: ['Clay', '#b5573a'], moss: ['Moss', '#7c9a5b'], ink: ['Ink', '#3b4260'], rose: ['Rose', '#e59aa4'] };
 const svg = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${body}</svg>`);
@@ -197,8 +383,33 @@ const products = [
   ['Ember lamp', 4900, 0, 0, 0, 12, false, '', 'clay', 'clay sand'], ['Fjord lamp', 7900, 0, 4.9, 203, 160, false, '', 'metal', 'ink moss'], ['Meadow lamp', 4200, 0, 4.1, 27, 55, false, '', 'glass', 'moss'],
   ['Slate lamp', 5900, 0, 4.3, 71, 66, false, '', 'clay', 'ink sand'], ['Bistro lamp', 3200, 0, 4.0, 19, 40, false, '', 'metal', 'clay ink'], ['Gallery floor lamp', 14900, 17900, 4.7, 35, 30, false, 'size', 'metal', 'ink'] ].map(make);
 const mat = (id, label) => [id, { group: 'Material', label, test: p => p.material === id }];
+// Quick view, wishlist and the flight, put together for this shop
+const all = document.querySelector('.shop'), windowed = all.querySelector('.quick-view'), saved = new Set(), pause = ms => new Promise(r => setTimeout(r, ms));
+const dollars = n => '$' + (n / 100).toFixed(2), count = () => { cart.textContent = +cart.textContent + 1; };
 collection(document.querySelector('.shop'), products, {
   filters: { ...Object.fromEntries([mat('glass', 'Glass'), mat('metal', 'Metal'), mat('clay', 'Clay')]), under50: { group: 'Price', label: 'Under $50', test: p => p.price < 5000 }, sale: { group: 'Offers', label: 'On sale', test: p => p.was > p.price } },
   sorts: { best: { label: 'Best selling', by: (a, b) => b.sold - a.sold }, low: { label: 'Price, low to high', by: (a, b) => a.price - b.price }, high: { label: 'Price, high to low', by: (a, b) => b.price - a.price }, newest: { label: 'Newest', by: (a, b) => b.added - a.added } },
-  add: async () => { await new Promise(r => setTimeout(r, 250)); cart.textContent = +cart.textContent + 1; } });
+  extras: p => `<div class="over"><button class="fx wish" type="button" aria-pressed="${saved.has(p.id)}" aria-label="Save ${p.name} to wishlist"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5a4.8 4.8 0 0 1 9.5-1.4 4.8 4.8 0 0 1 9.5 1.4c0 3.5-2.5 7-9.5 12z"/></svg></button><button class="quick" type="button">Quick view<span class="vh"> of ${p.name}</span></button></div>`,
+  add: async p => { flyToCart(all.querySelector(`[data-id="${p.id}"] .shots img`), cart.parentElement); await pause(250); count(); } });
+all.querySelector('.grid').addEventListener('click', e => {
+  const li = e.target.closest('.card'), p = products.find(x => String(x.id) === li?.dataset.id), wish = e.target.closest('.wish');
+  if (wish) toggleWish(wish, all.querySelector('.wish-note'), async on => { await pause(300); saved[on ? 'add' : 'delete'](p.id); });
+  if (!e.target.closest('.quick, a.add')) return;
+  e.preventDefault(); let at = +(li.querySelector('.swatches :checked')?.value ?? 0);
+  quickView(li, windowed, box => {
+    const c = p.colours[at], cost = c => dollars(c.price ?? p.price) + (p.was ? ` <del>${dollars(p.was)}</del>` : '');
+    box.querySelector('.photo').innerHTML = `<button class="fx zooms sweeps" type="button" aria-pressed="false" aria-label="Zoom in on the picture"><img src="${c.image}" alt="${p.name} in ${c.name}"></button>`;
+    box.querySelector('.about').innerHTML = `<h2 id="quick-name">${p.name}</h2><p class="cost">${cost(c)}</p>
+      <fieldset class="swatches"><legend>Colour: <span class="which">${c.name}</span></legend><div>${p.colours.map((x, i) => `<input type="radio" name="quick-colour" value="${i}" aria-label="${x.name}" style="--c:${x.hex}" ${i === at ? 'checked' : ''}>`).join('')}</div></fieldset>
+      ${p.needs ? `<fieldset class="sizes"><legend>Size</legend>${['S', 'M', 'L'].map(s => `<label><input type="radio" name="quick-size" value="${s}">${s}</label>`).join('')}</fieldset>` : ''}
+      <div class="fx loads"><button type="button"><span>Add to cart</span></button><span class="says" role="status"></span></div><p class="ask" role="status"></p><a href="${p.url}">All details</a>`;
+    const photo = box.querySelector('.zooms'), loads = box.querySelector('.loads'), ask = box.querySelector('.ask'); hoverZoom(photo);
+    box.querySelector('.swatches').addEventListener('change', e => { const to = +e.target.value, x = p.colours[to]; sweepTo(photo, x.image, `${p.name} in ${x.name}`, { fromLeft: to < at }); at = to;
+      box.querySelector('.which').textContent = x.name; box.querySelector('.cost').innerHTML = cost(x); });
+    box.querySelector('.sizes')?.addEventListener('change', () => { ask.textContent = ''; });
+    loads.querySelector('button').addEventListener('click', () => {
+      if (p.needs && !box.querySelector('.sizes :checked')) { ask.textContent = 'Choose a size first'; box.querySelector('.sizes input').focus(); return; }
+      loadInside(loads, async () => { await pause(900); count(); }); });
+  });
+});
 </script></body></html>

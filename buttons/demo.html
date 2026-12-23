@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buttons and actions · UI catalogue</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buttons and actions · UI shelf</title>
 <style>
 /* Demo page only */
 *{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
@@ -30,6 +30,7 @@ body{--tab:#1d4ed8}
 .old .saved.is-saved,.old .saved.is-saved path{animation:none;transition:none}
 .half .swap{width:64px;height:64px;border:0;border-radius:16px;background:#edebf0;color:inherit}.old .swap svg{transition:none;filter:none;scale:1}
 .half .throw{width:60px;height:60px;border:0;border-radius:16px;background:#edebf0;color:#d9480f;display:grid;place-items:center}.old .throw.is-sent svg{animation:just-go .3s ease-in both,throw-back .3s var(--ease-out) .9s forwards}@keyframes just-go{to{translate:56px -56px;opacity:0}}
+.tries{display:grid;gap:16px;justify-items:center;width:100%}.tries label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.tries input{width:20px;height:20px}
 
 /* The code from the README */
 :root {
@@ -122,6 +123,20 @@ body{--tab:#1d4ed8}
 .heart[aria-pressed="true"] svg { animation: swell .6s var(--ease-out); }
 @keyframes slosh { from { transform: translateX(0) scaleY(1.3); } to { transform: translateX(-12px) scaleY(1); } }
 @keyframes swell { 30% { scale: 1.09; } }
+
+/* B11 Button morph */
+.loads { position: relative; width: 100%; max-width: 280px; height: 48px; }      /* keeps its place while the button shrinks */
+.loads button { position: relative; display: block; width: 100%; height: 100%; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 99px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: width .35s var(--ease-edge), background .25s; }
+.loads button span { transition: opacity .2s .15s; }
+.loads button::after { content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; border: 3px solid #fff5; border-top-color: #fff; border-radius: 50%; opacity: 0; transition: opacity .15s; }
+.loads[data-state="busy"] button { width: 48px; }
+.loads[data-state="busy"] button span { opacity: 0; transition: opacity .1s; }
+.loads[data-state="busy"] button::after { opacity: 1; animation: load-turn .8s linear infinite; }
+.loads[data-state="done"] button { background: var(--ok); }
+.loads[data-state="done"] button span::before { content: "✓ " / ""; }
+.loads .says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes load-turn { to { rotate: 1turn; } }
 </style></head><body>
 <header class="top"><nav class="tabsrow" aria-label="Catalogue"><a href="../index.html">All</a><a href="../basics/demo.html">Basics</a><a href="../buttons/demo.html" aria-current="page">Buttons</a><a href="../forms/demo.html">Forms</a><a href="../navigation/demo.html">Navigation</a><a href="../menus/demo.html">Menus</a><a href="../lists/demo.html">Lists</a><a href="../status/demo.html">Status</a><a href="../promo/demo.html">Promo</a><a href="../webshop/demo.html">Webshop</a></nav><div class="head"><b aria-hidden="true">B</b><h1>Buttons and actions</h1><p>Anything people press to make something happen: save, send, delete, like. <a href="README.md">Prompts and code</a></p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></div></header>
 <main>
@@ -155,6 +170,10 @@ body{--tab:#1d4ed8}
   </svg>
 </button>
 </div></section>
+<section class="card21" id="b11"><h3><span>B11</span>Button morph<small>Everyday</small></h3><p>Press it twice. Tick the box to see it fail.</p><div class="stage"><div class="tries"><div class="fx loads">
+  <button type="button"><span>Add to cart</span></button>
+  <span class="says" role="status"></span>
+</div><label><input type="checkbox" class="fails"> Make it fail</label></div></div></section>
 </div></section>
 </main>
 <script>
@@ -219,6 +238,19 @@ const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn
 // B10 Liquid heart
 const toggleHeart = b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.ariaPressed !== 'true'));
 
+// B11 Button morph
+// work() returns a promise. The result is true when it went well.
+async function loadInside(box, work, { busy = 'Adding…', done = 'Added to cart', failed = 'Couldn’t add it. Try again', rest = 2500 } = {}) {
+  if (box.dataset.state === 'busy') return false;                       // a second press changes nothing
+  const label = box.querySelector('button span'), says = box.querySelector('.says'), first = box.dataset.label ??= label.textContent;
+  const show = (state, text) => { box.dataset.state = state; label.textContent = text || first; says.textContent = text; };
+  clearTimeout(box.timer); box.dataset.state = 'busy'; says.textContent = busy;
+  try { await Promise.all([work(), new Promise(r => setTimeout(r, 600))]); }
+  catch { show('failed', failed); return false; }
+  show('done', done); box.timer = setTimeout(() => show('idle', ''), rest);
+  return true;
+}
+
 // Demo page only
 const $ = s => document.querySelector(s), card = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
 const both = (id, f) => card(id).querySelectorAll('.half').forEach((h, i) => f(h, i)), onPlay = (id, f) => card(id).querySelector('.play').addEventListener('click', f);
@@ -238,4 +270,5 @@ terms0.addEventListener('change', () => { document.querySelector('.go0').disable
 { onPlay('b8', () => both('b8', h => h.querySelector('.swap').classList.toggle('is-on'))); both('b8', h => h.querySelector('.swap').addEventListener('click', e => e.currentTarget.classList.toggle('is-on'))); }
 { onPlay('b9', () => both('b9', h => throwIcon(h.querySelector('.throw')))); both('b9', h => h.querySelector('.throw').addEventListener('click', e => throwIcon(e.currentTarget))); }
 { toggleHeart($('.heart')); }
+{ const box = $('.loads'); box.querySelector('button').addEventListener('click', () => loadInside(box, async () => { await wait(1100); if ($('.fails').checked) throw new Error('no'); })); }
 </script></body></html>

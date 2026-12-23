@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Basics · UI catalogue</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Basics · UI shelf</title>
 <style>
 /* Demo page only */
 *{box-sizing:border-box;min-width:0}:root{color-scheme:light}[hidden]{display:none!important}
@@ -32,7 +32,7 @@ body{--tab:#334155}
 .keys{position:relative;width:100%;line-height:30px}.keys span{position:relative;display:block;padding-left:10px}.keys::before{content:"";position:absolute;inset:0 0 auto;height:30px;border-radius:8px;background:#e6e4ea;translate:0 calc(var(--at,0)*30px)}.old .keys::before{transition:translate .35s var(--ease-edge)}
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;padding:3px;border-radius:9px;background:#e6e4ea;text-align:center;font-weight:600;font-size:13px}.seg span{position:relative;padding:5px 0}.seg .moves{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);border-radius:7px;background:#fff;translate:calc(var(--at,0)*100%)}.old .moves{transition-timing-function:linear}
 .half .pop{padding:10px 16px;border-radius:10px}.half .toastlike{background:#0b0a10;color:#fff}
-.half .cart{position:absolute;top:44px;right:16px;padding:8px 10px;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.half .item{position:absolute;bottom:16px;left:16px;width:34px;height:34px;border-radius:9px;background:#ea5a14}
+.half .cart{position:absolute;top:44px;right:16px;padding:8px 10px;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.half .item{position:absolute;bottom:16px;left:16px;width:34px;height:34px}.item{border-radius:9px;background:#ea5a14}
 .half .arrive{display:grid;gap:4px;width:100%;max-width:140px;padding:8px;border-radius:12px;box-shadow:0 0 0 1px #0001,0 6px 18px #0001}.half .arrive .pic{height:50px}.old .arrive>*{animation:none}
 
 /* The code from the README */
@@ -126,7 +126,7 @@ function contrast(a, b) {
 
 // R10 Move in arcs
 // A copy of el flies to target along an arc. Update the count on the click, not when it lands.
-function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
+function flyArc(el, target, { lift = 70, ms = 600, end = .4 } = {}) {
   if (calm.matches) return;
   const a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), ghost = el.cloneNode(true);
   const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
@@ -136,7 +136,7 @@ function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
   document.body.append(ghost);
   ghost.animate(Array.from({ length: 25 }, (_, i) => {
     const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
-    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - .6 * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
+    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - (1 - end) * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
   }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
 }
 
