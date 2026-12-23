@@ -1,6 +1,6 @@
 # High-craft UI transitions playbook
 
-AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code.
+AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code. [Ten tips](#ten-tips-for-how-motion-feels) then cover how any motion should feel.
 
 ## Pick by the job
 
@@ -948,12 +948,128 @@ async function collapseRow(li) {
 
 </details>
 
+## Ten tips for how motion feels
+
+The transitions above say what moves. These ten say how: they apply to any of the twenty, and to plain menus, lists and dialogs too. Tips 1 to 4, 9 and 10 are safe defaults everywhere. Keep 5 to 8 for moments that deserve some character.
+
+| # | Tip | Do this | Not this | Why |
+| --- | --- | --- | --- | --- |
+| 1 | Stagger list rows | Rows arrive about 50 ms apart | All rows at once | The list feels alive, and the eye is led down it |
+| 2 | Quick dropdowns | Open in 150 to 250 ms; 200 is a good default | 700 ms | Any slower and the interface seems to be thinking |
+| 3 | Shorter exits | Leave about 30% faster than you arrived | Exit as slow as the entrance | Nobody wants to watch something leave |
+| 4 | Popovers start at 95% | `scale(.95)` plus a fade | Growing from `scale(0)` | It appears in place instead of inflating from a dot |
+| 5 | Squash and stretch | The knob stretches while it moves | A rigid knob | It feels physical. This is transition 1 |
+| 6 | Anticipation | A tiny wind-up before a big move | It just leaves | It looks thrown, not deleted |
+| 7 | Follow-through | The container lands first and its contents catch up | Everything moves as one block | The parts seem to have weight |
+| 8 | Move in arcs | Objects that travel follow a curve | A straight line | Straight looks robotic; an arc looks tossed |
+| 9 | Ease in and out for moves | Speed up, then slow down | Linear | Linear motion is how you spot a beginner |
+| 10 | No bounce on everyday UI | Dialogs and menus arrive and stop | A delete dialog that jiggles | Bounce is for delight, not for decisions |
+
+### Limits worth keeping
+
+- **1:** stop adding delay after about eight rows. Stagger when a list first appears, not on every sort or filter.
+- **6:** a wind-up delays the move, so keep it under 200 ms and use it on one important action, such as Send. The action itself starts on the click.
+- **8:** arcs suit things that fly somewhere, such as a product into the cart. Menus, tabs and panels still move straight.
+- **9:** linear is still right where it shows real time or progress: progress bars, spinners and the fill in 2.
+- **Which easing:** arriving uses `--ease-out`, moving from place to place uses `--ease-edge`, and `--ease-pop` is only for rewards.
+
+### Where the tips and the transitions disagree
+
+The transitions show what three different videos do, and they don’t fully agree. The code above is unchanged. In a tool people use all day, follow the tips:
+
+- **7, origin-aware menu** grows from 78% in 280 ms. That is expressive. For an everyday menu use 95%, 200 ms in and 140 ms out, and keep its `transform-origin`.
+- **2, 4 and 15** use `--ease-pop`, which overshoots a little. Swap it for `--ease-out` where bounce would feel out of place.
+- **4, tab pill glide** stretches its pill. If yours only slides, use `--ease-edge`.
+
+### Prompt: review the motion you already have
+
+```text
+Review every animation and transition in this project against these rules, list what breaks them, then fix it without changing behaviour:
+1. List rows enter about 50 ms apart, with no extra delay after the eighth row.
+2. Dropdowns and menus open in 150 to 250 ms.
+3. Exits take about 30% less time than entrances.
+4. Popovers scale from 0.95 with a fade, never from 0, with transform-origin at the trigger.
+5. Switch knobs stretch while they move.
+6. One important action may wind up for under 200 ms before it goes.
+7. When a card or panel slides in, the container lands first and its contents settle just after.
+8. Objects that fly to a target follow an arc.
+9. Things moving across the screen ease in and out. Linear only for progress, spinners and timers.
+10. No bounce or overshoot on dialogs, menus, forms or anything destructive.
+Never delay the action itself for an animation, and honour prefers-reduced-motion.
+```
+
+<details><summary>Code: the ten tips</summary>
+
+Needs the shared setup above. Tip 5 is transition 1.
+
+```html
+<!-- 1 --><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul>
+<!-- 2, 3, 4: toggle is-open --><div class="fx pop">Newest<br>Price<br>Rating</div>
+<!-- 6 --><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button>
+<!-- 7 --><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article>
+<!-- 10 --><dialog class="fx crisp"><b>Delete this file?</b></dialog>
+```
+
+```css
+/* 1. Rows 50 ms apart; from the eighth on they arrive together, so a long list never keeps people waiting */
+.cascade li { animation: row-in .3s var(--ease-out) backwards; animation-delay: calc(min(sibling-index() - 1, 7) * 50ms); }
+@keyframes row-in { from { opacity: 0; translate: 0 10px; } }
+
+/* 2, 3, 4. Opens in 200 ms from 95%, leaves about 30% faster */
+.pop { --in: .2s; --out: .14s; --from: .95; transform-origin: top; scale: var(--from); opacity: 0; visibility: hidden;
+  transition: scale var(--out) var(--ease-edge), opacity var(--out), visibility 0s var(--out); }
+.pop.is-open { scale: 1; opacity: 1; visibility: visible; transition: scale var(--in) var(--ease-out), opacity var(--in); }
+
+/* 6. Pull back for 180 ms, then go; a fresh icon fades in afterwards */
+.throw.is-sent svg { animation: throw .45s both, throw-back .3s var(--ease-out) .9s forwards; }
+@keyframes throw {
+  40% { translate: -5px 5px; scale: .88; opacity: 1; animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  100% { translate: 56px -56px; scale: 1; opacity: 0; }
+}
+@keyframes throw-back { from { translate: 0; scale: .5; opacity: 0; } to { translate: 0; scale: 1; opacity: 1; } }
+
+/* 7. The card lands first, then its contents, top to bottom */
+.arrive { animation: arrive .35s var(--ease-out) backwards; }
+.arrive > * { animation: settle .5s var(--ease-out) backwards; animation-delay: calc(sibling-index() * 35ms); }
+@keyframes arrive { from { translate: 60px; opacity: 0; } }
+@keyframes settle { from { translate: 28px; } }
+
+/* 9. Anything that moves from one place to another on screen */
+.moves { transition: translate .3s var(--ease-edge); }
+
+/* 10. A dialog arrives and stops */
+.crisp[open] { animation: crisp .2s var(--ease-out); }
+@keyframes crisp { from { opacity: 0; scale: .96; } }
+```
+
+```js
+// 6. Play the throw. Send at once; don't wait for the icon.
+const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn.classList.add('is-sent'); };
+
+// 8. A copy of el flies to target along an arc. Update the count on the click, not when it lands.
+function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
+  if (calm.matches) return;
+  const a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), ghost = el.cloneNode(true);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  ghost.removeAttribute('id'); ghost.inert = true; ghost.ariaHidden = 'true';
+  Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px',
+    margin: 0, zIndex: 99, pointerEvents: 'none' });
+  document.body.append(ghost);
+  ghost.animate(Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
+    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - .6 * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
+  }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
+}
+```
+
+</details>
+
 ## Rules for all of them
 
 - **Motion explains something.** Each one shows where a thing came from, what it became or how far along it is. If it explains nothing, cut it.
 - **Parts move at different times.** The leading edge goes first and the trailing edge catches up. This one idea drives the toggle, the pill, the magnetic label, the tilt and the rolling digits.
 - **One object changes; nothing is swapped.** The button becomes the bar, and the skeleton becomes the card.
-- **Leaving is faster than arriving.** Close in about 200 ms what opened in about 300 ms.
+- **Leaving is faster than arriving.** Take about 30% off: close in 200 ms what opened in 300 ms.
 - **Interruptible.** A second click mid-motion reverses from where it is and never queues.
 - **Input never waits.** The state changes on the click, and the motion follows.
 - **Every input works.** Use native controls, visible focus and full keyboard use. Hover effects add to the control and never carry meaning.
@@ -983,6 +1099,12 @@ Motion rules for this project
 - Accents, at most one per screen: magnetic main button, slider bubble that tilts with
   drag speed, heart that fills like liquid, theme change that spreads like ink, headline
   that decodes, tick that draws itself, carousel with depth.
+- Timing and feel, for everything that moves:
+  - Menus and dropdowns open in 150 to 250 ms; exits take about 30% less time.
+  - Popovers start at 95% size with a fade, never from 0. List rows enter 50 ms apart.
+  - Arrivals ease out; moves across the screen ease in and out; linear only for progress.
+  - No bounce on dialogs, menus, forms or anything destructive.
+  - Objects that fly to a target follow an arc; a big send-off may wind up first (under 200 ms).
 - Different parts of one object move at different times. Never swap one element for another.
 - State changes on input; motion follows and can be interrupted.
 - Honour prefers-reduced-motion. Everything works by keyboard and touch.
@@ -998,18 +1120,20 @@ Motion rules for this project
 - [ ] It works on a phone, with no hover needed
 - [ ] With reduced motion on, every state still reads clearly
 - [ ] Nothing around the control shifts while it moves
+- [ ] Everyday menus open within 250 ms, close faster than they open, and nothing serious bounces
 - [ ] Failure has a state too: the upload that fails, the content that never loads
 
 ## Source and limits
 
-The names and what each one does come from two short videos:
+The names and what each one does come from three short videos:
 
 - **1 to 10:** "10 high-craft transitions AI won't give you unless you ask for them" (39 seconds) by Miles Yoon (@milesyoon on Instagram).
 - **11 to 20:** "10 more high-craft transitions AI won't give you unless you ask for them" (46 seconds). A comment shown in the video names @theecommguy as its author.
+- **Ten tips:** "10 design tips for better UI/UX" (46 seconds). The video doesn’t name its author.
 
 What comes from where:
 
 - **From the videos:** the names, the spoken descriptions and the visible behaviour. Timings were read off the frames (24 and 30 per second), so each is good to about 40 ms, and the editor may have changed the speed.
-- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The videos show no code or settings.
+- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The first two videos show no code or settings. The third shows a few values on screen: 50 ms, 150 to 250 ms, 30% and 0.95. The limits, the easing choices and the review prompt in the tips are added here.
 - **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme switches at once.
 - **Text in the code** (labels, “Done”, “Try again”) is sample English. Move it to your translation files.

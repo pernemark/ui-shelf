@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twenty UI transitions</title>
-<meta name="claude:search" content="Live demo of twenty interface transitions, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twenty UI transitions and ten motion tips</title>
+<meta name="claude:search" content="Live demo of twenty interface transitions and ten before-and-after motion tips, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0b0a10;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -227,7 +227,55 @@ h2,section>p,.again{position:relative}#s13 .stage{padding-inline:16px}[data-demo
 .row button { width: 36px; height: 36px; border: 0; background: none; color: #8a8892; }
 .rows .is-going { grid-template-rows: 0fr; pointer-events: none; }                     /* the gap closes */
 .is-going .fold { background: #fde4e2; transform: perspective(500px) rotateX(-80deg); opacity: 0; }  /* the row folds */
-</style></head><body><header><h1>Twenty UI transitions</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
+/* Ten tips: the same code as the README */
+/* 1. Rows 50 ms apart; from the eighth on they arrive together, so a long list never keeps people waiting */
+.cascade li { animation: row-in .3s var(--ease-out) backwards; animation-delay: calc(min(sibling-index() - 1, 7) * 50ms); }
+@keyframes row-in { from { opacity: 0; translate: 0 10px; } }
+
+/* 2, 3, 4. Opens in 200 ms from 95%, leaves about 30% faster */
+.pop { --in: .2s; --out: .14s; --from: .95; transform-origin: top; scale: var(--from); opacity: 0; visibility: hidden;
+  transition: scale var(--out) var(--ease-edge), opacity var(--out), visibility 0s var(--out); }
+.pop.is-open { scale: 1; opacity: 1; visibility: visible; transition: scale var(--in) var(--ease-out), opacity var(--in); }
+
+/* 6. Pull back for 180 ms, then go; a fresh icon fades in afterwards */
+.throw.is-sent svg { animation: throw .45s both, throw-back .3s var(--ease-out) .9s forwards; }
+@keyframes throw {
+  40% { translate: -5px 5px; scale: .88; opacity: 1; animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  100% { translate: 56px -56px; scale: 1; opacity: 0; }
+}
+@keyframes throw-back { from { translate: 0; scale: .5; opacity: 0; } to { translate: 0; scale: 1; opacity: 1; } }
+
+/* 7. The card lands first, then its contents, top to bottom */
+.arrive { animation: arrive .35s var(--ease-out) backwards; }
+.arrive > * { animation: settle .5s var(--ease-out) backwards; animation-delay: calc(sibling-index() * 35ms); }
+@keyframes arrive { from { translate: 60px; opacity: 0; } }
+@keyframes settle { from { translate: 28px; } }
+
+/* 9. Anything that moves from one place to another on screen */
+.moves { transition: translate .3s var(--ease-edge); }
+
+/* 10. A dialog arrives and stops */
+.crisp[open] { animation: crisp .2s var(--ease-out); }
+@keyframes crisp { from { opacity: 0; scale: .96; } }
+
+/* Ten tips: demo layout, and the "before" versions to avoid */
+header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 0}.tips-head h2{font-size:36px}.tips-head p{margin:6px 0 0;max-width:60ch}
+.tips{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));padding-top:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.half{position:relative;overflow:hidden;height:190px;padding:34px 10px 10px;border-radius:12px;background:#fff;color:#0b0a10;color-scheme:light;display:grid;place-items:center;font-size:14px}
+.half::before{content:"After";position:absolute;top:8px;left:12px;font-size:13px;font-weight:600;color:#14703a}.half.old::before{content:"Before";color:#b3372f}
+.half ul{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:5px}.half .cascade li{padding:3px 10px;border-radius:7px;background:#edebf0}
+.half .pop{padding:10px 16px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #0001,0 8px 24px #0002}.half .toastlike{background:#0b0a10;color:#fff}
+.half .throw{width:60px;height:60px;border:0;border-radius:16px;background:#edebf0;color:#d9480f;display:grid;place-items:center}
+.half .arrive{display:grid;gap:4px;width:100%;max-width:140px;padding:8px;border-radius:12px;box-shadow:0 0 0 1px #0001,0 6px 18px #0001}.half .arrive .pic{height:50px}
+.half .cart{position:absolute;top:44px;right:16px;padding:8px 10px;border-radius:10px;background:#0b0a10;color:#fff;font-weight:600}.half .item{position:absolute;bottom:16px;left:16px;width:34px;height:34px;border-radius:9px;background:#ea5a14}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;padding:3px;border-radius:9px;background:#e6e4ea;text-align:center;font-weight:600;font-size:13px}.seg span{position:relative;padding:5px 0}
+.seg .moves{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);border-radius:7px;background:#fff;translate:calc(var(--at,0)*100%)}
+.half .crisp{position:static;margin:0;border:0;padding:12px;border-radius:12px;color:inherit;background:#fff;box-shadow:0 0 0 1px #0001,0 8px 24px #0002}.half .crisp i{display:inline-block;margin:10px 4px 0 0;padding:4px 6px;border-radius:7px;background:#edebf0;font-style:normal;font-size:13px}.half .crisp i+i{background:#c9362d;color:#fff}
+.old .cascade li{animation-delay:0s}.old .switch::before,.old .switch:checked::before{transition:left .26s var(--ease-edge),right .26s var(--ease-edge)}
+.old .throw.is-sent svg{animation:just-go .3s ease-in both,throw-back .3s var(--ease-out) .9s forwards}@keyframes just-go{to{translate:56px -56px;opacity:0}}
+.old .arrive>*{animation:none}.old .moves{transition-timing-function:linear}.old .crisp[open]{animation:jiggle .6s}@keyframes jiggle{0%{opacity:0;scale:.6}40%{opacity:1;scale:1.12}60%{scale:.94}80%{scale:1.03}}
+[data-demo=dark] .tips-head p{color:#b9b6c4}
+</style></head><body><header><h1>Twenty UI transitions and ten motion tips</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first. The <a href="#tips">ten tips</a> are at the end, before and after.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
 <section id="s1"><h2>1. Toggle squash</h2><p>Click it. The leading edge goes first, the trailing edge catches up.</p><div class="stage"><input class="fx switch" type="checkbox" role="switch" aria-label="Notifications">
 </div></section>
 <section id="s2"><h2>2. Hold to confirm</h2><p>Press and let go early, then hold for the full 1.4 seconds.</p><div class="stage"><button class="hold" type="button"><span>Hold to delete</span></button>
@@ -321,6 +369,18 @@ h2,section>p,.again{position:relative}#s13 .stage{padding-inline:16px}[data-demo
   <li><div class="fold"><div class="row">Script<button type="button" aria-label="Delete Script">✕</button></div></div></li>
 </ul>
 </div><button class="again" id="b20" type="button">Restore rows</button></section>
+</main>
+<div class="tips-head" id="tips"><h2>Ten tips for how motion feels</h2><p>Same movement on both sides. Press Play and compare.</p></div><main class="tips">
+<section class="tip" id="t1"><h2>Tip 1. Stagger list rows</h2><p>50 ms apart, not all at once.</p><div class="pair"><div class="half old"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div><div class="half"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div></div><button class="again play" type="button" aria-label="Play tip 1">Play</button></section>
+<section class="tip" id="t2"><h2>Tip 2. Quick dropdowns</h2><p>200 ms, not 700.</p><div class="pair"><div class="half old"><div class="fx pop" style="--in:.7s;--out:.7s">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 2">Play</button></section>
+<section class="tip" id="t3"><h2>Tip 3. Shorter exits</h2><p>Same entrance. Watch it leave.</p><div class="pair"><div class="half old"><div class="fx pop toastlike" style="--in:.3s;--out:.3s">Saved to library ✓</div></div><div class="half"><div class="fx pop toastlike" style="--in:.3s;--out:.21s">Saved to library ✓</div></div></div><button class="again play" type="button" aria-label="Play tip 3">Play</button></section>
+<section class="tip" id="t4"><h2>Tip 4. Popovers start at 95%</h2><p>Not from zero.</p><div class="pair"><div class="half old"><div class="fx pop" style="--from:0">Newest<br>Price<br>Rating</div></div><div class="half"><div class="fx pop">Newest<br>Price<br>Rating</div></div></div><button class="again play" type="button" aria-label="Play tip 4">Play</button></section>
+<section class="tip" id="t5"><h2>Tip 5. Squash and stretch</h2><p>The knob stretches while it moves.</p><div class="pair"><div class="half old"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div><div class="half"><input class="fx switch" type="checkbox" role="switch" aria-label="Example switch"></div></div><button class="again play" type="button" aria-label="Play tip 5">Play</button></section>
+<section class="tip" id="t6"><h2>Tip 6. Anticipation</h2><p>A tiny wind-up, then it goes.</p><div class="pair"><div class="half old"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div><div class="half"><button class="fx throw" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/></svg></button></div></div><button class="again play" type="button" aria-label="Play tip 6">Play</button></section>
+<section class="tip" id="t7"><h2>Tip 7. Follow-through</h2><p>The card lands first. Its contents catch up.</p><div class="pair"><div class="half old"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div><div class="half"><article class="fx arrive"><div class="pic"></div><b>Halo lamp</b><span>Hand-blown glass</span><span>Warm light</span></article></div></div><button class="again play" type="button" aria-label="Play tip 7">Play</button></section>
+<section class="tip" id="t8"><h2>Tip 8. Move in arcs</h2><p>Tossed into the cart, not dragged.</p><div class="pair"><div class="half old"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div><div class="half"><div class="cart">Cart <span class="n">0</span></div><div class="item"></div></div></div><button class="again play" type="button" aria-label="Play tip 8">Play</button></section>
+<section class="tip" id="t9"><h2>Tip 9. Ease in and out for moves</h2><p>Linear stops dead. This one slows down.</p><div class="pair"><div class="half old"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div><div class="half"><div class="fx seg" aria-hidden="true"><div class="moves"></div><span>Day</span><span>Week</span><span>Month</span></div></div></div><button class="again play" type="button" aria-label="Play tip 9">Play</button></section>
+<section class="tip" id="t10"><h2>Tip 10. No bounce on everyday UI</h2><p>A delete dialog should not jiggle.</p><div class="pair"><div class="half old"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div><div class="half"><dialog class="fx crisp" aria-label="Example dialog"><b>Delete this file?</b><br><i>Cancel</i><i>Delete</i></dialog></div></div><button class="again play" type="button" aria-label="Play tip 10">Play</button></section>
 </main>
 <script>
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -588,6 +648,24 @@ async function collapseRow(li) {
   li.remove();
 }
 
+// Ten tips
+// 6. Play the throw. Send at once; don't wait for the icon.
+const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn.classList.add('is-sent'); };
+
+// 8. A copy of el flies to target along an arc. Update the count on the click, not when it lands.
+function flyArc(el, target, { lift = 70, ms = 600 } = {}) {
+  if (calm.matches) return;
+  const a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), ghost = el.cloneNode(true);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  ghost.removeAttribute('id'); ghost.inert = true; ghost.ariaHidden = 'true';
+  Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px',
+    margin: 0, zIndex: 99, pointerEvents: 'none' });
+  document.body.append(ghost);
+  ghost.animate(Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;                                                 // straight line, plus a hump that is highest half-way
+    return { translate: `${dx * t}px ${dy * t - lift * 4 * t * (1 - t)}px`, scale: 1 - .6 * t, opacity: t > .85 ? (1 - t) / .15 : 1 };
+  }), { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => ghost.remove());
+}
 
 const $ = s => document.querySelector(s);
 holdToConfirm($('.hold'), () => setTimeout(() => $('.hold').classList.remove('is-done'), 1200));
@@ -610,4 +688,14 @@ $('#b18').addEventListener('click', () => drawTick($('.tick'))); drawTick($('.ti
 const rows = $('.rows').innerHTML; $('#b20').addEventListener('click', () => { $('.rows').innerHTML = rows; });
 $('.rows').addEventListener('click', e => { const li = e.target.closest('button')?.closest('li'); if (li) collapseRow(li); });
 load(); $('.again').addEventListener('click', load);
+// Ten tips: Play buttons
+const both = (n, f) => document.querySelectorAll(`#t${n} .half`).forEach(f), again = (n, sel) => both(n, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
+const peek = n => both(n, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });
+const plays = { 1: () => again(1, '.cascade'), 2: () => peek(2), 3: () => peek(3), 4: () => peek(4),
+  5: () => both(5, h => { const s = h.querySelector('.switch'); s.checked = !s.checked; }), 6: () => both(6, h => throwIcon(h.querySelector('.throw'))), 7: () => again(7, '.arrive'),
+  8: () => both(8, h => { flyArc(h.querySelector('.item'), h.querySelector('.cart'), h.matches('.old') ? { lift: 0 } : {}); const n = h.querySelector('.n'); n.textContent = +n.textContent + 1; }),
+  9: () => both(9, h => { const s = h.querySelector('.seg'); s.style.setProperty('--at', s.style.getPropertyValue('--at') === '2' ? 0 : 2); }),
+  10: () => both(10, h => { const x = h.querySelector('dialog'); clearTimeout(x.t); x.open = false; x.offsetWidth; x.open = true; x.t = setTimeout(() => { x.open = false; }, 1800); }) };
+document.querySelectorAll('.play').forEach((b, i) => b.addEventListener('click', plays[i + 1]));
+both(6, h => h.querySelector('.throw').addEventListener('click', e => throwIcon(e.currentTarget)));
 </script></body></html>
