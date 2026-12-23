@@ -1,10 +1,10 @@
 # UX basics playbook
 
-Thirteen small things that make any website or app easier to use. None of them needs a redesign. Each one says what to do, where it goes wrong, and gives tested code.
+Twenty-three small things that make any website or app easier to use. None of them needs a redesign. Each one says what to do, where it goes wrong, and gives tested code.
 
 Try them side by side in [demo.html](demo.html) (download it and open it in a browser). For how things should move, see the [UI transitions playbook](../ui-transitions/README.md). For shop pages, see the [collection page playbook](../webshop-collection-page/README.md).
 
-## The thirteen
+## The twenty-three
 
 | # | Tip | Do this | Not this | Why |
 | --- | --- | --- | --- | --- |
@@ -21,8 +21,20 @@ Try them side by side in [demo.html](demo.html) (download it and open it in a br
 | 11 | Fitts’s law | Big targets, close by | Tiny targets, far away | Faster to hit, fewer misses |
 | 12 | Hick’s law | Three good choices | Eight equal ones | Every extra choice slows people down |
 | 13 | Doherty threshold | Respond within 400 ms | Wait for the server in silence | Slower than that and it feels broken |
+| 14 | Text before pictures | Names and prices at once, pictures after | A spinner until everything is in | People can start reading right away |
+| 15 | Undo, don’t confirm | Do it, then offer Undo | “Are you sure?” for small things | People tap through pop-ups without reading |
+| 16 | Show only the differences | Hide the rows that are the same | A long table where most rows match | Nobody has to compare row by row |
+| 17 | Password rules up front | Rules that tick off as you type | “Doesn’t meet requirements” afterwards | It’s right the first time |
+| 18 | Mark optional fields | “Company (optional)” | Leaving people to guess | They skip what they can |
+| 19 | Buttons say what happens | “Cancel subscription”, “Download size guide” | “OK”, “Click here” | Clear without reading the rest |
+| 20 | Show the format first | “Day/month/year, like 25/12/2026” | “Invalid date” afterwards | Fewer errors to fix |
+| 21 | Visible keyboard focus | A thick frame around the active control | Removing the outline | People always know where they are |
+| 22 | Contrast in every state | Check hover, disabled and placeholder too | Checking only normal text | Text fades just when it matters |
+| 23 | Tables that work on phones | First column stays, or rows become cards | Swiping until the labels are gone | Every value keeps its label |
 
-**Short on time?** Do 2, 3 and 9 on every form, then 7 wherever something can be deleted.
+**Short on time?** Do 2, 3, 9 and 18 on every form, then 7 wherever something can be deleted, then 21 and 22 once for the whole site.
+
+**Building a shop?** 14, 15, 16 and 23 fit product lists, the cart and comparison tables. 17, 18 and 20 fit the account and checkout pages.
 
 ## How to do each one
 
@@ -236,6 +248,238 @@ async function optimistic({ apply, undo, send, failed }) {
 }
 ```
 
+### 14. Text before pictures
+
+Send names and prices with the page and let the pictures arrive after. Give every picture its size, so nothing jumps when it appears. `loading="lazy"` is for pictures further down. The main picture at the top should do the opposite: load first, with `fetchpriority="high"`.
+
+```html
+<ul class="goods">
+  <li><img src="lamp.jpg" width="400" height="400" loading="lazy" alt=""><b>Halo lamp</b><span>$129</span></li>
+</ul>
+```
+
+```css
+.goods img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--soft); }      /* a calm box until the picture is there */
+```
+
+### 15. Undo, don’t confirm
+
+For small things that can be put back, act at once and offer Undo. Ask first only when it can’t be undone, as in 7.
+
+The video puts Undo in a message that disappears. Here it takes the place of the removed row and stays, so nobody has to be quick, and the keyboard lands right on it.
+
+```html
+<ul class="cart-rows">
+  <li><span>Halo lamp</span><button type="button">Remove</button></li>
+  <li><span>Arc lamp</span><button type="button">Remove</button></li>
+</ul>
+```
+
+```css
+.cart-rows { margin: 0; padding: 0; list-style: none; }
+.cart-rows li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #0002; }
+.cart-rows .gone { color: #5d5b66; }
+```
+
+```js
+// remove() and restore() change the real cart and return promises. failed(error) tells people if that didn't work.
+function removeWithUndo(row, name, { remove, restore, failed }) {
+  const gone = document.createElement('li'), text = document.createElement('span'), undo = document.createElement('button');
+  gone.className = 'gone'; text.role = 'status'; undo.type = 'button'; undo.textContent = 'Undo';
+  gone.append(text, undo); row.replaceWith(gone); text.textContent = `${name} removed`; undo.focus();
+  const removed = remove();
+  removed.catch(e => { gone.replaceWith(row); failed(e); });
+  undo.addEventListener('click', async () => {
+    gone.replaceWith(row); row.querySelector('button').focus();
+    try { await removed; } catch { return; }                       // it was never removed, so there is nothing to put back
+    try { await restore(); } catch (e) { row.replaceWith(gone); failed(e); }
+  });
+}
+```
+
+### 16. Show only the differences
+
+Mark the rows that differ, and offer a switch that hides the rest. Start with the whole table, so people know what was compared. Two to four products is enough.
+
+```html
+<label class="only-diff"><input type="checkbox"> Show only differences</label>
+<table class="compare">
+  <thead><tr><td></td><th scope="col">Halo</th><th scope="col">Arc</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Material</th><td>Glass</td><td>Steel</td></tr>
+    <tr><th scope="row">Bulb</th><td>E27</td><td>E27</td></tr>
+    <tr><th scope="row">Cable</th><td>2 m</td><td>2 m</td></tr>
+    <tr><th scope="row">Price</th><td>$129</td><td>$189</td></tr>
+  </tbody>
+</table>
+```
+
+```css
+.compare { width: 100%; border-collapse: collapse; }
+.compare th, .compare td { padding: 8px; border-bottom: 1px solid #0002; text-align: left; }
+.compare tbody th { font-weight: 400; color: #5d5b66; }
+.compare .differs td { background: #fdeee2; font-weight: 600; }
+.only-diff:has(:checked) + .compare tbody tr:not(.differs) { display: none; }
+```
+
+```js
+function markDifferences(table) {
+  for (const row of table.tBodies[0].rows)
+    row.classList.toggle('differs', new Set([...row.querySelectorAll('td')].map(c => c.textContent.trim())).size > 1);
+}
+```
+
+### 17. Password rules up front
+
+Show the rules before people type and tick them off as they go. Allow pasting, because password managers need it, and let people see what they typed.
+
+The video’s example asks for a number and a symbol. Length helps more: the NIST guidelines (SP 800-63B) advise against forced symbols and ask for a minimum length and a check against leaked passwords. The server must check the same rules.
+
+```html
+<label for="pw">Create a password</label>
+<div class="pw"><input id="pw" type="password" autocomplete="new-password" aria-describedby="pw-rules"><button type="button" aria-pressed="false">Show</button></div>
+<ul class="rules" id="pw-rules"><li>At least 12 characters</li><li>Not the word “password”</li></ul>
+```
+
+```css
+.pw { display: flex; gap: 8px; }
+.pw button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.rules { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; color: #5d5b66; }
+.rules li::before { content: "○ "; }
+.rules .is-met { color: var(--ok); }
+.rules .is-met::before { content: "✓ "; }
+```
+
+```js
+// tests: one function per rule in the list, in the same order
+function passwordField(input, tests) {
+  const rules = document.getElementById(input.getAttribute('aria-describedby')).children, show = input.nextElementSibling;
+  input.addEventListener('input', () => tests.forEach((ok, i) => rules[i].classList.toggle('is-met', ok(input.value))));
+  show.addEventListener('click', () => { const on = input.type === 'password'; input.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', String(on)); });
+}
+```
+
+### 18. Mark optional fields
+
+Write “(optional)” in the label, in words. First ask whether you need the field at all: the best optional field is the one you removed.
+
+```html
+<label for="company">Company <span>(optional)</span></label>
+<input id="company" name="company" autocomplete="organization">
+```
+
+### 19. Buttons say what happens
+
+Use a verb and a thing. It matters most when the thing itself is called cancel: “Cancel” and “OK” under “Cancel your subscription?” can mean either. Links work the same way, because many people with a screen reader jump from link to link.
+
+```html
+<b>Cancel your subscription?</b>
+<p>The delivery on the 14th will not be sent.</p>
+<button>Keep subscription</button> <button>Cancel subscription</button>
+<a href="/size-guide.pdf">Download size guide (PDF)</a>
+```
+
+### 20. Show the format first
+
+Put the format and an example under the label, where they stay while people type. Then be generous: accept spaces, dots and dashes, and tidy up yourself. Say the date back in words, because 05/04 means two different days in two countries.
+
+For dates close to today, `<input type="date">` is often easier and needs no hint. For country, phone and postal code, `autocomplete` saves most of the typing.
+
+```html
+<label for="start">Start date</label>
+<p class="hint" id="start-hint">Day/month/year, like 25/12/2026</p>
+<input id="start" inputmode="numeric" aria-describedby="start-hint start-says">
+<p class="error" id="start-says" role="status"></p>
+```
+
+```css
+.hint { margin: 0 0 4px; color: #5d5b66; font-size: 14px; }
+```
+
+```js
+// '5.4.2026' gives a date; '31/02/2026' and half a date give null
+function readDate(text) {
+  const [, d, m, y] = text.trim().match(/^(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})$/) ?? [];
+  const date = new Date(y, m - 1, d);
+  return date.getDate() === +d && date.getMonth() === m - 1 ? date : null;
+}
+function sayDate(input, says, locale = 'en-GB') {
+  input.addEventListener('change', () => { const date = readDate(input.value);
+    input.setAttribute('aria-invalid', String(!!input.value && !date));
+    says.style.color = date ? 'var(--ok)' : '';
+    says.textContent = !input.value ? '' : date ? '✓ ' + date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      : 'Write the date as day/month/year, like 25/12/2026'; });
+}
+```
+
+### 21. Visible keyboard focus
+
+Never remove the outline without putting something better in its place. The dark line shows on light backgrounds and the white one on dark, so one rule works everywhere. `:focus-visible` keeps it away from mouse clicks.
+
+```css
+:focus-visible { outline: 3px solid #1f3fd6; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+html { scroll-padding-block: 80px; }      /* a sticky bar never covers the focused control */
+```
+
+### 22. Contrast in every state
+
+Text needs a contrast of at least 4.5 to 1, large text and the edges of controls 3 to 1. Check placeholder, hover, focus, error and disabled, and text on pictures. The accessibility rules let disabled buttons off, but people still need to read “Sold out”. On a picture, put a dark layer behind the text and check it against the brightest spot.
+
+```css
+input::placeholder { color: #6b7280; opacity: 1; }                    /* 4.8 to 1 on white */
+.buy { background: var(--ink); color: #fff; }
+.buy:hover { background: #33373e; }                                   /* 11.9 to 1 */
+.buy:disabled { background: #e5e7eb; color: #4b5563; }                /* 6.1 to 1 */
+.on-photo { background: linear-gradient(#0000, #000c); color: #fff; }
+```
+
+```js
+// contrast('#6b7280', '#ffffff') → 4.83. Put it in a test, so nobody lightens a colour by accident.
+function contrast(a, b) {
+  const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b; };
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
+  return Math.round((hi + .05) / (lo + .05) * 100) / 100;
+}
+```
+
+### 23. Tables that work on phones
+
+Two ways, depending on what people do with the table:
+
+- **Comparing** across columns: keep the table and let it scroll sideways, with the first column staying put.
+- **Looking up one row**, such as an order or a plan: turn each row into a card where every value has its label.
+
+```html
+<div class="table-scroll" role="region" aria-label="Plans" tabindex="0"><table>
+  <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Every</th><th scope="col">You save</th></tr></thead>
+  <tbody><tr><th scope="row">Monthly</th><td>$54.99</td><td>4 weeks</td><td>10%</td></tr></tbody>
+</table></div>
+
+<table class="as-cards" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Every</th></tr></thead>
+  <tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Monthly</th><td role="cell" data-label="Price">$54.99</td><td role="cell" data-label="Every">4 weeks</td></tr></tbody>
+</table>
+```
+
+```css
+.table-scroll { overflow-x: auto; }
+.table-scroll table { border-collapse: collapse; white-space: nowrap; }
+.table-scroll th, .table-scroll td, .as-cards th, .as-cards td { padding: 10px 14px; border-bottom: 1px solid #0002; text-align: left; }
+.table-scroll th:first-child { position: sticky; left: 0; background: #fff; box-shadow: 1px 0 #0002; }
+
+@media (max-width: 600px) {
+  .as-cards thead { position: absolute; clip-path: inset(50%); }
+  .as-cards tr, .as-cards th, .as-cards td { display: block; }
+  .as-cards tr { margin-bottom: 12px; padding: 8px 14px; border: 1px solid #0002; border-radius: 10px; }
+  .as-cards th, .as-cards td { padding: 6px 0; border: 0; }
+  .as-cards td { display: flex; justify-content: space-between; }
+  .as-cards td::before { content: attr(data-label); color: #5d5b66; }
+}
+```
+
+The `role` attributes look unnecessary, but `display: block` can make a screen reader forget that it’s a table. They bring that back.
+
 ## Prompt: review an existing site
 
 ```text
@@ -253,6 +497,16 @@ Go through every page and form in this project against these rules. List what br
 11. Touch targets are at least 44 by 44 pixels, and the next action is close by.
 12. Menus lead with the two or three most used choices.
 13. Every action shows a reaction within 400 ms. Payments, orders and deletes wait for the server.
+14. Text shows before pictures load, and every picture has a width and height so nothing jumps.
+15. Small actions that can be put back happen at once with an Undo, without a pop-up.
+16. Comparison tables mark the rows that differ and can hide the rest.
+17. Password rules are visible before typing and tick off one by one. Pasting works and the password can be shown.
+18. Optional fields say "(optional)". Fields nobody needs are removed.
+19. Buttons and links say what happens. No "OK", "Submit" or "Click here".
+20. Fields with a fixed format show it with an example under the label, and accept common variations.
+21. Keyboard focus is clearly visible everywhere and never hidden behind a sticky bar.
+22. Text has a contrast of at least 4.5:1 in every state: placeholder, hover, disabled, error and on pictures.
+23. On phones, tables keep their first column in view or turn into cards with a label for each value.
 Use native HTML controls. Put all new text in the translation files.
 ```
 
@@ -263,11 +517,17 @@ Put this in the project’s `AGENTS.md`, `CLAUDE.md` or design notes.
 ```text
 Usability rules for this project
 - Forms: label above every input; errors next to the field, in words that explain the fix;
-  never clear what people typed; a blocked button says why.
+  never clear what people typed; a blocked button says why. Optional fields say so.
+  Formats and password rules are shown before typing.
 - Flows: main button always in the same place; show "Step 2 of 3".
 - Lists: going back keeps the scroll position; empty lists say what to do next.
 - Selection is never shown by colour alone.
 - Delete is far from Save, quieter, and can be undone or must be confirmed.
+  If it can be undone, don't ask: do it and offer Undo.
+- Buttons and links say what happens, never "OK" or "Click here".
+- Text first, pictures after, and nothing jumps when they load.
+- Focus is always visible. Contrast is at least 4.5:1 in every state, also hover and disabled.
+- Tables on phones keep the first column in view or become cards with labels.
 - Text is at most 65 characters wide. Touch targets are at least 44 by 44 pixels.
 - Lead with two or three choices; the rest go behind "More".
 - React within 400 ms. Update small reversible things at once and roll back on failure;
@@ -277,7 +537,10 @@ Usability rules for this project
 ## Check before you ship
 
 - [ ] Fill in every form wrongly on purpose: does each message tell you what to change?
-- [ ] Go through it with the keyboard only
+- [ ] Go through it with the keyboard only: can you always see where you are?
+- [ ] Paste a password from a password manager
+- [ ] Remove something by mistake and get it back
+- [ ] Open every table on a phone
 - [ ] View it in greyscale: can you still see what is selected and what is wrong?
 - [ ] On a phone, scroll down a list, open an item and go back
 - [ ] Search for nonsense and see where you end up
@@ -287,10 +550,12 @@ Usability rules for this project
 
 - **1 to 10:** “10 Design tips for better UI/UX”, part 2 (50 seconds). A pinned comment shown in the video names @theecommguy as its author.
 - **11 to 13:** the last three slides of another video with the same title (50 seconds, slides numbered 11 to 20). It doesn’t name its author. Its first seven slides are in the [UI transitions playbook](../ui-transitions/README.md#seventeen-tips-for-how-motion-feels).
+- **14 to 23:** “10 design tips for better UX/UI” (56 seconds, slides also numbered 11 to 20). It doesn’t name its author.
 
 What comes from where:
 
-- **From the videos:** the thirteen tips, the reasons, the example texts in 3 and 9, 45 to 75 characters with `65ch` and a line height of 1.6, and 400 ms.
-- **Added here:** 44 pixels, the limits, the prompts and the code. The first video shows short snippets. 4 and 9 are done differently here, for the reasons given there, and 6 uses real radio buttons.
+- **From the videos:** the twenty-three tips, the reasons, the example texts in 3 and 9, 45 to 75 characters with `65ch` and a line height of 1.6, 400 ms, and the colours and contrast values in 22, which were calculated again and are right.
+- **Added here:** 44 pixels, the limits, the prompts and the code. The videos show short snippets. 4, 9, 15 and 17 are done differently here, for the reasons given there, and 6 uses real radio buttons.
 - **Tested:** in desktop Chromium with mouse and keyboard and at phone size. The demo acts out tip 4 inside a card; its code was tested on real pages. Safari, Firefox, real phones and screen readers are untested.
+- **Not legal advice:** many shops in the EU must meet accessibility rules since June 2025. 2, 3, 6, 21 and 22 help with that, but they don’t cover it all.
 - **Text in the code** is sample English. Move it to your translation files.
