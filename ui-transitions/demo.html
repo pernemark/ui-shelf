@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twenty UI transitions and seventeen motion tips</title>
-<meta name="claude:search" content="Live demo of twenty interface transitions and seventeen before-and-after motion tips, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thirty UI transitions and seventeen motion tips</title>
+<meta name="claude:search" content="Live demo of thirty interface transitions and seventeen before-and-after motion tips, from toggle squash, hold to confirm and skeleton handoff to dark mode wipe, number odometer, drag lift, toast stack and swipe actions. Try each one, or tick slow motion to study it. A micro-interaction reference gallery on white with a vermilion header.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0b0a10;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -227,6 +227,104 @@ h2,section>p,.again{position:relative}#s13 .stage{padding-inline:16px}[data-demo
 .row button { width: 36px; height: 36px; border: 0; background: none; color: #8a8892; }
 .rows .is-going { grid-template-rows: 0fr; pointer-events: none; }                     /* the gap closes */
 .is-going .fold { background: #fde4e2; transform: perspective(500px) rotateX(-80deg); opacity: 0; }  /* the row folds */
+/* 21. Filter reflow */
+.reflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; min-height: 172px; margin: 10px 0 0; padding: 0; align-content: start; list-style: none; font-size: 13px; }
+.reflow li { padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001, 0 4px 12px #0001; }
+.reflow li[hidden] { display: none; }
+.reflow i { display: block; height: 40px; margin-bottom: 4px; border-radius: 6px; }
+.reflow span { float: right; }
+.chips21 button { min-height: 36px; padding: 0 14px; border: 1px solid #0003; border-radius: 99px; background: #fff; color: var(--ink); }
+.chips21 [aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+/* 22. Spotlight border */
+.spotlit { display: grid; gap: 4px; width: 230px; padding: 18px; border: 2px solid transparent; border-radius: 16px; color: #fff;
+  background: linear-gradient(#15171b 0 0) padding-box, radial-gradient(160px at var(--x, -200px) var(--y, -200px), #ff7a3c, #2f323a) border-box; }
+.spotlit b { font-size: 28px; line-height: 1.2; }
+.spotlit small { color: #ff9a68; font-weight: 700; }
+.spotlit b span { font-size: 14px; font-weight: 400; }
+
+/* 23. Bottom sheet spring */
+.bottom-sheet { inset: auto 0 0; width: min(100%, 460px); max-width: none; max-height: 80dvh; margin: 0 auto; border: 0; border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: #fff; color: var(--ink); box-shadow: 0 60px 0 #fff;      /* fills the gap below while it overshoots */
+  translate: 0 calc(100% + 60px); transition: translate .22s var(--ease-edge), display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open] { translate: 0 0; transition: translate .6s linear(0, .55 15%, 1.05 40%, .99 65%, 1), display .6s allow-discrete, overlay .6s allow-discrete; }
+@starting-style { .bottom-sheet[open] { translate: 0 calc(100% + 60px); } }
+.bottom-sheet::backdrop { background: #0b0a1080; opacity: 0; transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .bottom-sheet[open]::backdrop { opacity: 0; } }
+.bottom-sheet h3 { margin: 0 0 8px; }
+.bottom-sheet button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; }
+.bottom-sheet form button { margin-top: 8px; background: var(--muted); text-align: center; font-weight: 600; }
+.open-sheet { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
+
+/* 24. Floating label */
+.float { position: relative; width: 260px; max-width: 100%; }
+.float input { width: 100%; height: 54px; padding: 0 14px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.float label { position: absolute; left: 10px; top: 15px; padding: 0 4px; line-height: 24px; background: #fff; color: #5d5b66; transform-origin: 0 50%; pointer-events: none;
+  transition: translate .2s var(--ease-out), scale .2s var(--ease-out), color .2s; }
+.float input:focus + label, .float input:not(:placeholder-shown) + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+.float input:autofill + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+
+/* 25. Sticky header shrink */
+.shrink { position: sticky; top: -40px; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 96px; margin: 0; padding: 40px 16px 0;
+  background: #fff; color: var(--ink); border-bottom: 1px solid #0002; }      /* 96 px tall, 56 of them stay on screen */
+.shrink a { color: inherit; text-decoration: none; }
+.shrink nav a { margin-left: 16px; }
+.shrink .logo { font-size: 20px; font-weight: 700; transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .shrink > * { animation: header-row linear both; animation-timeline: scroll(); animation-range: 0 40px; }
+    .shrink .logo { animation-name: header-logo; }
+  }
+}
+@keyframes header-row { from { translate: 0 -20px; } }
+@keyframes header-logo { from { translate: 0 -20px; scale: 1.5; } }
+html { scroll-padding-top: 72px; }      /* links to a heading, and keyboard focus, stop below the header */
+
+/* 26. Accordion glide */
+.accordion { width: 100%; interpolate-size: allow-keywords; }
+.accordion details { border-bottom: 1px solid #0002; }
+.accordion summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s var(--ease-edge); }
+.accordion [open] summary::after { rotate: 225deg; }
+.accordion p { margin: 0; padding-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .accordion details::details-content { height: 0; overflow: clip; transition: height .3s var(--ease-edge), content-visibility .3s allow-discrete; }
+  .accordion [open]::details-content { height: auto; }
+}
+
+/* 27. Badge pop */
+.badged { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: var(--muted); color: var(--ink); }
+.badged span { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; background: #c62f26; color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; }
+.badged span[hidden] { display: none; }
+
+/* 28. Scroll reveal stagger */
+.reveal { display: grid; gap: 8px; margin: 0; padding: 8px; list-style: none; }
+.reveal li { padding: 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal li { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes reveal { from { opacity: 0; translate: 0 24px; } }
+
+/* 29. One-time code hop */
+.otp { --w: 40px; --g: 8px; position: relative; display: flex; gap: var(--g); width: calc(6 * var(--w) + 5 * var(--g)); margin-top: 8px; overflow: clip; overflow-clip-margin: 4px; }
+.otp i { flex: none; width: var(--w); height: 52px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; transition: background .12s; }
+.otp i.is-filled { background: #e3f4e9; }
+.otp b { position: absolute; inset: 0 auto 0 0; width: var(--w); border: 2px solid var(--ink); border-radius: 10px; opacity: 0; translate: calc(var(--at, 0) * (var(--w) + var(--g))) 0; transition: translate .12s var(--ease-out); }
+.otp:focus-within b { opacity: 1; }
+.otp input { position: absolute; inset: 0 auto 0 0; width: calc(100% + 60px); padding: 0 0 0 calc((var(--w) - 1ch) / 2); border: 0; outline: 0; background: none; color: var(--ink); caret-color: transparent;
+  font: 600 24px/52px ui-monospace, Menlo, Consolas, monospace; letter-spacing: calc(var(--w) + var(--g) - 1ch); }
+
+/* 30. Underline sweep */
+.tabs.line { padding: 0; border-bottom: 1px solid #0002; border-radius: 0; background: none; }
+.tabs.line label { padding: 10px; }
+.tabs.line::before { top: auto; bottom: -2px; height: 3px; border-radius: 3px; background: #d4451a; box-shadow: none; }
+.tabs.line[data-dir="right"]::before { transition: right .35s var(--ease-out), left .35s var(--ease-out) .06s; }
+.tabs.line[data-dir="left"]::before  { transition: left .35s var(--ease-out), right .35s var(--ease-out) .06s; }
+
 /* Tips: the same code as the README */
 /* 1. Rows 50 ms apart; from the eighth on they arrive together, so a long list never keeps people waiting */
 .cascade li { animation: row-in .3s var(--ease-out) backwards; animation-delay: calc(min(sibling-index() - 1, 7) * 50ms); }
@@ -318,8 +416,9 @@ header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 
 .box{position:relative;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 8px 24px #0003;font-weight:600;visibility:hidden}.is-staged .box{visibility:visible}.is-staged .dim{position:absolute;inset:0;background:#0b0a1080;backdrop-filter:blur(4px);animation:dim .2s}
 .keys{position:relative;width:100%;line-height:30px}.keys span{position:relative;display:block;padding-left:10px}.keys::before{content:"";position:absolute;inset:0 0 auto;height:30px;border-radius:8px;background:#e6e4ea;translate:0 calc(var(--at,0)*30px)}.old .keys::before{transition:translate .35s var(--ease-edge)}
 .old .saved.is-saved,.old .saved.is-saved path,.old .swap svg{animation:none;transition:none}.old .swap svg{filter:none;scale:1}.old .wipe>*{animation:just-fade .5s}@keyframes just-fade{from{opacity:0}}
+.demo-scroll{width:100%;height:210px;overflow:auto;border-radius:12px;background:#fff}.demo-scroll>.pic{height:120px;margin:12px}#s28 .demo-scroll{background:#efedf3}#s21 .stage,#s26 .stage{align-content:start;justify-items:stretch}#s29 .stage{align-content:center}[data-demo=dark] :is(#s21,#s26) .stage{padding-inline:12px}#s29 output{min-height:24px;margin-top:8px}
 [data-demo=dark] .tips-head p{color:#b9b6c4}
-</style></head><body><header><h1>Twenty UI transitions and seventeen motion tips</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first. The <a href="#tips">seventeen tips</a> are at the end, before and after.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
+</style></head><body><header><h1>Thirty UI transitions and seventeen motion tips</h1><p>Try each one. Slow motion runs the CSS ones at a fifth of their speed, so you can see which part moves first. The <a href="#tips">seventeen tips</a> are at the end, before and after.</p><label class="slow"><input type="checkbox" id="slow">Slow motion</label></header><main>
 <section id="s1"><h2>1. Toggle squash</h2><p>Click it. The leading edge goes first, the trailing edge catches up.</p><div class="stage"><input class="fx switch" type="checkbox" role="switch" aria-label="Notifications">
 </div></section>
 <section id="s2"><h2>2. Hold to confirm</h2><p>Press and let go early, then hold for the full 1.4 seconds.</p><div class="stage"><button class="hold" type="button"><span>Hold to delete</span></button>
@@ -413,6 +512,50 @@ header a{color:inherit}.tips-head{max-width:1240px;margin:auto;padding:8px 20px 
   <li><div class="fold"><div class="row">Script<button type="button" aria-label="Delete Script">✕</button></div></div></li>
 </ul>
 </div><button class="again" id="b20" type="button">Restore rows</button></section>
+<section id="s21"><h2>21. Filter reflow</h2><p>Pick Lamps, then All. The cards travel instead of jumping.</p><div class="stage"><div class="chips21"><button type="button" aria-pressed="true">All</button> <button type="button" aria-pressed="false">Lamps</button> <button type="button" aria-pressed="false">Chairs</button></div>
+<ul class="fx reflow">
+  <li data-id="1" data-kind="Lamps"><i style="background:#f0703a"></i>Halo<span>$129</span></li>
+  <li data-id="2" data-kind="Chairs"><i style="background:#5b6ee0"></i>Bow<span>$240</span></li>
+  <li data-id="3" data-kind="Lamps"><i style="background:#f0703a"></i>Arc<span>$189</span></li>
+  <li data-id="4" data-kind="Chairs"><i style="background:#5b6ee0"></i>Knit<span>$310</span></li>
+  <li data-id="5" data-kind="Chairs"><i style="background:#5b6ee0"></i>Loop<span>$180</span></li>
+  <li data-id="6" data-kind="Lamps"><i style="background:#f0703a"></i>Dome<span>$99</span></li>
+</ul>
+</div></section>
+<section id="s22"><h2>22. Spotlight border</h2><p>Move a mouse along the edges of the card.</p><div class="stage"><article class="spotlit"><small>PRO</small><b>$12 <span>/month</span></b><span>✓ Unlimited projects</span><span>✓ Cancel any time</span></article>
+</div></section>
+<section id="s23"><h2>23. Bottom sheet spring</h2><p>Open it. It overshoots a little, then settles.</p><div class="stage"><button class="open-sheet" type="button">Share</button>
+<dialog class="fx bottom-sheet" aria-labelledby="share-title">
+  <h3 id="share-title">Share to</h3>
+  <button type="button">Copy link</button><button type="button">Message</button><button type="button">Email</button>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</div></section>
+<section id="s24"><h2>24. Floating label</h2><p>Click the field, type, then empty it again.</p><div class="stage"><div class="fx float"><input id="float-mail" type="email" autocomplete="email" placeholder=" "><label for="float-mail">Email address</label></div>
+</div></section>
+<section id="s25"><h2>25. Sticky header shrink</h2><p>Scroll inside the box.</p><div class="stage"><div class="demo-scroll" tabindex="0" role="region" aria-label="Page with a shrinking header"><header class="fx shrink"><a class="logo" href="/">Lumen</a><nav><a href="/shop">Shop</a> <a href="/cart">Cart (2)</a></nav></header><div class="pic"></div><div class="pic"></div><div class="pic"></div><div class="pic"></div></div>
+</div></section>
+<section id="s26"><h2>26. Accordion glide</h2><p>Open two. The rest slides down, with no jump.</p><div class="stage"><div class="fx accordion">
+  <details><summary>How long does delivery take?</summary><p>Two to four working days. You get a link to follow the parcel.</p></details>
+  <details><summary>Can I return an order?</summary><p>Yes, within 30 days. The label is in the box.</p></details>
+  <details><summary>Do you ship abroad?</summary><p>Yes, to all of Europe.</p></details>
+</div>
+</div></section>
+<section id="s27"><h2>27. Badge pop</h2><p>Add a few, then empty the cart.</p><div class="stage"><button class="fx badged" type="button" aria-label="Cart, empty"><svg viewBox="0 0 24 24" width="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span hidden>0</span></button>
+</div><button class="again" id="b27" type="button">Add to cart</button></section>
+<section id="s28"><h2>28. Scroll reveal stagger</h2><p>Scroll inside the box.</p><div class="stage"><div class="demo-scroll" tabindex="0" role="region" aria-label="List that reveals on scroll"><ul class="fx reveal"><li>Behind the scenes</li><li>Voice recordings</li><li>Price list</li><li>Final edits</li><li>Spring lookbook</li><li>Studio playlist</li><li>Product shots</li><li>Launch notes</li></ul></div>
+</div></section>
+<section id="s29"><h2>29. One-time code hop</h2><p>Type six digits, delete some, or paste a code.</p><div class="stage"><label for="otp">Code from the text message</label>
+<div class="fx otp"><i></i><i></i><i></i><i></i><i></i><i></i><b></b><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+<output id="otp-says" for="otp"></output>
+</div></section>
+<section id="s30"><h2>30. Underline sweep</h2><p>Go from Details to Delivery and back.</p><div class="stage"><fieldset class="fx tabs line"><legend>Product information</legend>
+  <label><input type="radio" name="info" checked>Details</label>
+  <label><input type="radio" name="info">Sizes</label>
+  <label><input type="radio" name="info">Reviews</label>
+  <label><input type="radio" name="info">Delivery</label>
+</fieldset>
+</div></section>
 </main>
 <div class="tips-head" id="tips"><h2>Seventeen tips for how motion feels</h2><p>Same movement on both sides. Press Play and compare.</p></div><main class="tips">
 <section class="tip" id="t1"><h2>Tip 1. Stagger list rows</h2><p>50 ms apart, not all at once.</p><div class="pair"><div class="half old"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div><div class="half"><ul class="fx cascade"><li>Order 1042</li><li>Order 1041</li><li>Order 1040</li></ul></div></div><button class="again play" data-tip="1" type="button" aria-label="Play tip 1">Play</button></section>
@@ -699,6 +842,60 @@ async function collapseRow(li) {
   li.remove();
 }
 
+// 21. Filter reflow
+// change() hides, adds, removes or reorders the cards. They are matched by data-id, so it may also redraw them.
+function glide(grid, change) {
+  const place = c => { const a = c.getBoundingClientRect(), g = grid.getBoundingClientRect(); return { x: a.left - g.left, y: a.top - g.top }; };
+  const shown = () => [...grid.children].filter(c => c.offsetParent);
+  const from = new Map(shown().map(c => [c.dataset.id, place(c)]));       // mid-move, this is where the card is now
+  shown().forEach(c => c.gliding?.cancel());
+  change();
+  if (!from.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const c of shown()) {
+    const a = from.get(c.dataset.id), b = place(c);
+    c.gliding = c.animate(a ? { translate: [`${a.x - b.x}px ${a.y - b.y}px`, '0 0'] } : { opacity: [0, 1], scale: [.95, 1] },
+      { duration: 350, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+}
+
+// 22. Spotlight border
+function spotlight(card) {
+  card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect();
+    card.style.setProperty('--x', e.clientX - r.left + 'px'); card.style.setProperty('--y', e.clientY - r.top + 'px'); });
+  card.addEventListener('pointerleave', () => { card.style.removeProperty('--x'); card.style.removeProperty('--y'); });
+}
+
+// 23. Bottom sheet spring
+function bottomSheet(btn, sheet) {
+  btn.addEventListener('click', () => sheet.showModal());
+  sheet.addEventListener('click', e => { const r = sheet.getBoundingClientRect();      // a tap outside
+    if (e.target === sheet && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) sheet.close(); });
+}
+
+// 27. Badge pop
+// label turns a number into the button's name, such as n => n ? `Cart, ${n} items` : 'Cart, empty'
+function setBadge(btn, n, label) {
+  const badge = btn.querySelector('span'), before = +btn.dataset.n || 0;
+  btn.dataset.n = n; badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n; btn.setAttribute('aria-label', label(n));
+  if (n > before && !calm.matches) badge.animate({ scale: [before ? .6 : 0, 1] }, { duration: 400, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+}
+
+// 29. One-time code hop
+// done(code) runs once the last digit is in.
+function codeField(root, done) {
+  const input = root.querySelector('input'), boxes = [...root.querySelectorAll('i')]; let sent = '';
+  const show = () => { boxes.forEach((b, i) => b.classList.toggle('is-filled', i < input.value.length));
+    root.style.setProperty('--at', Math.min(input.selectionStart, boxes.length - 1)); };
+  input.removeAttribute('maxlength');                                      // or a pasted "482 917" loses its last digit
+  input.addEventListener('input', () => {
+    const at = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+    input.value = input.value.replace(/\D/g, '').slice(0, boxes.length); input.setSelectionRange(at, at); show();
+    if (input.value.length === boxes.length && input.value !== sent) done(input.value);
+    sent = input.value;
+  });
+  for (const type of ['focus', 'click', 'keyup', 'select']) input.addEventListener(type, show);
+}
+
 // Tips
 // 6. Play the throw. Send at once; don't wait for the icon.
 const throwIcon = btn => { btn.classList.remove('is-sent'); btn.offsetWidth; btn.classList.add('is-sent'); };
@@ -753,7 +950,7 @@ $('.search').addEventListener('submit', e => e.preventDefault());
 buttonToProgress($('.morph'), async report => { for (let v = 0; v <= 100; v += 4) { report(v); await new Promise(r => setTimeout(r, 60)); } });
 const load = () => { $('.handoff').setAttribute('aria-busy', 'true'); setTimeout(() => handoff($('.handoff')), 2000); };
 document.addEventListener('transitionrun', slow); document.addEventListener('animationstart', slow);
-function slow(e) { if ($('#slow').checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (!a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
+function slow(e) { if ($('#slow').checked && !e.target.closest('.hold')) document.getAnimations().forEach(a => { if (a.timeline === document.timeline && !a.effect.target.closest('.hold')) a.playbackRate = .2; }); }
 $('#theme').addEventListener('change', e => { const dark = e.target.checked; inkWipe(e.target, () => { document.documentElement.dataset.demo = dark ? 'dark' : 'light'; }); });
 const nums = [1248, 3905, 12640, 980]; let ni = 0; odometer($('.odometer'), nums[0], { locale: 'en' });
 $('#b12').addEventListener('click', () => odometer($('.odometer'), nums[++ni % 4], { locale: 'en' }));
@@ -767,6 +964,14 @@ $('#b18').addEventListener('click', () => drawTick($('.tick'))); drawTick($('.ti
 const rows = $('.rows').innerHTML; $('#b20').addEventListener('click', () => { $('.rows').innerHTML = rows; });
 $('.rows').addEventListener('click', e => { const li = e.target.closest('button')?.closest('li'); if (li) collapseRow(li); });
 load(); $('.again').addEventListener('click', load);
+$('.chips21').addEventListener('click', e => { if (!e.target.matches('button')) return; const kind = e.target.textContent; for (const b of e.currentTarget.children) b.setAttribute('aria-pressed', b === e.target);
+  glide($('.reflow'), () => { for (const li of $('.reflow').children) li.hidden = kind !== 'All' && li.dataset.kind !== kind; }); });
+spotlight($('.spotlit'));
+bottomSheet($('.open-sheet'), $('.bottom-sheet'));
+document.querySelectorAll('.shrink a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+const cartName = n => n ? `Cart, ${n} items` : 'Cart, empty'; $('#b27').addEventListener('click', () => setBadge($('.badged'), (+$('.badged').dataset.n || 0) + 1, cartName)); $('.badged').addEventListener('click', () => setBadge($('.badged'), 0, cartName));
+codeField($('.otp'), code => { $('#otp-says').textContent = `Got ${code}`; }); $('#otp').addEventListener('input', e => { if (e.target.value.length < 6) $('#otp-says').textContent = ''; });
+pillTabs($('.tabs.line'));
 // Tips: Play buttons
 const both = (n, f) => document.querySelectorAll(`#t${n} .half`).forEach(f), again = (n, sel) => both(n, h => { const e = h.querySelector(sel); e.replaceWith(e.cloneNode(true)); });
 const peek = n => both(n, h => { const p = h.querySelector('.pop'); clearTimeout(p.t); p.classList.add('is-open'); p.t = setTimeout(() => p.classList.remove('is-open'), 1400); });

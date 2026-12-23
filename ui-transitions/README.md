@@ -1,10 +1,10 @@
 # High-craft UI transitions playbook
 
-AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names twenty better ones, each with the job it does, its timing, a prompt to paste and tested code. [Seventeen tips](#seventeen-tips-for-how-motion-feels) then cover how any motion should feel.
+AI coding tools default to a plain fade or slide unless the brief names the motion. This playbook names thirty better ones, each with the job it does, its timing, a prompt to paste and tested code. [Seventeen tips](#seventeen-tips-for-how-motion-feels) then cover how any motion should feel.
 
 ## Pick by the job
 
-Use two or three per screen at most. Start with the ones marked Everyday; keep Accent ones for a single key moment.
+Building a shop? Look at 21, 23, 25, 26, 27 and 30 first. Use two or three per screen at most. Start with the ones marked Everyday; keep Accent ones for a single key moment.
 
 | # | Transition | Reach for it when | Skip it when | Weight |
 | --- | --- | --- | --- | --- |
@@ -28,6 +28,16 @@ Use two or three per screen at most. Start with the ones marked Everyday; keep A
 | 18 | Checkmark draw | A payment, order or upload has really finished | Small, frequent saves | Accent |
 | 19 | Carousel depth | A few visual items to browse for pleasure | People need to compare or scan everything: use a grid | Accent |
 | 20 | Delete collapse | One row leaves a list | Many rows leave at once: fade the list | Everyday |
+| 21 | Filter reflow | People filter or sort a grid of cards | The grid is reloaded from the server and nearly everything changes | Everyday |
+| 22 | Spotlight border | One card in a row should draw the eye, such as the plan you recommend | Touch-first pages, or many cards at once | Accent |
+| 23 | Bottom sheet spring | A phone needs room for a few choices: share, filter, pick a size | Desktop: use a menu or a dialog. Long forms: use a page | Everyday |
+| 24 | Floating label | A short form with short labels, such as sign-in | Long forms or long labels: put the label above | Everyday |
+| 25 | Sticky header shrink | A shop or article has a tall header, and people need the cart or menu while they scroll | The header is already slim | Everyday |
+| 26 | Accordion glide | Questions and answers, delivery terms, product details | Most people need most of the text: just show it | Everyday |
+| 27 | Badge pop | A cart or notification count goes up | The count changes all the time, or goes down | Everyday |
+| 28 | Scroll reveal stagger | A long marketing or story page brings in its parts one by one | Product grids, search results, anything on the first screen | Accent |
+| 29 | One-time code hop | People type a short code from a text message or an app | The code has letters or no fixed length | Everyday |
+| 30 | Underline sweep | Text tabs above a page or product: details, sizes, reviews | Two to five short options in a box: use the pill, 4 | Everyday |
 
 ## The transitions
 
@@ -948,9 +958,379 @@ async function collapseRow(li) {
 
 </details>
 
+### 21. Filter reflow
+
+Every card that stays glides to its new place, so people see what was left out. In the video this takes 500 ms. Filters get pressed a lot, so the code here takes 350.
+
+```text
+When the grid is filtered or sorted, don't redraw it in one jump. Measure where each card is, make the change, then let every card that stays glide from its old place to its new one in 350 ms, easing out. New cards fade in from 95% size; removed cards simply go. A second click midway starts from where the cards are right then.
+```
+
+The video uses `document.startViewTransition()`. That is less code, but it freezes the page while it runs. This version can be interrupted and also works in browsers without View Transitions. It runs in the shop page of the [collection page playbook](../webshop-collection-page/README.md).
+
+<details><summary>Code: filter reflow</summary>
+
+```html
+<div class="chips21"><button type="button" aria-pressed="true">All</button> <button type="button" aria-pressed="false">Lamps</button> <button type="button" aria-pressed="false">Chairs</button></div>
+<ul class="fx reflow">
+  <li data-id="1" data-kind="Lamps"><i style="background:#f0703a"></i>Halo<span>$129</span></li>
+  <li data-id="2" data-kind="Chairs"><i style="background:#5b6ee0"></i>Bow<span>$240</span></li>
+  <li data-id="3" data-kind="Lamps"><i style="background:#f0703a"></i>Arc<span>$189</span></li>
+  <li data-id="4" data-kind="Chairs"><i style="background:#5b6ee0"></i>Knit<span>$310</span></li>
+  <li data-id="5" data-kind="Chairs"><i style="background:#5b6ee0"></i>Loop<span>$180</span></li>
+  <li data-id="6" data-kind="Lamps"><i style="background:#f0703a"></i>Dome<span>$99</span></li>
+</ul>
+```
+
+```css
+.reflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; min-height: 172px; margin: 10px 0 0; padding: 0; align-content: start; list-style: none; font-size: 13px; }
+.reflow li { padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001, 0 4px 12px #0001; }
+.reflow li[hidden] { display: none; }
+.reflow i { display: block; height: 40px; margin-bottom: 4px; border-radius: 6px; }
+.reflow span { float: right; }
+.chips21 button { min-height: 36px; padding: 0 14px; border: 1px solid #0003; border-radius: 99px; background: #fff; color: var(--ink); }
+.chips21 [aria-pressed="true"] { background: var(--ink); color: #fff; }
+```
+
+```js
+// change() hides, adds, removes or reorders the cards. They are matched by data-id, so it may also redraw them.
+function glide(grid, change) {
+  const place = c => { const a = c.getBoundingClientRect(), g = grid.getBoundingClientRect(); return { x: a.left - g.left, y: a.top - g.top }; };
+  const shown = () => [...grid.children].filter(c => c.offsetParent);
+  const from = new Map(shown().map(c => [c.dataset.id, place(c)]));       // mid-move, this is where the card is now
+  shown().forEach(c => c.gliding?.cancel());
+  change();
+  if (!from.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const c of shown()) {
+    const a = from.get(c.dataset.id), b = place(c);
+    c.gliding = c.animate(a ? { translate: [`${a.x - b.x}px ${a.y - b.y}px`, '0 0'] } : { opacity: [0, 1], scale: [.95, 1] },
+      { duration: 350, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+}
+```
+
+</details>
+
+### 22. Spotlight border
+
+A soft light follows the pointer around the edge of a dark card. The card itself stays still.
+
+```text
+Give the dark card a 2 px border that lights up where the pointer is. Paint the border as a radial gradient centred on the pointer, in the accent colour, fading to the normal border colour. Set the position with two CSS variables. When the pointer leaves, the light goes out. On touch screens the card just keeps its normal border.
+```
+
+The video’s snippet measures from whatever the pointer is over, so the light jumps when it crosses text. This one measures from the card.
+
+<details><summary>Code: spotlight border</summary>
+
+```html
+<article class="spotlit"><small>PRO</small><b>$12 <span>/month</span></b><span>✓ Unlimited projects</span><span>✓ Cancel any time</span></article>
+```
+
+```css
+.spotlit { display: grid; gap: 4px; width: 230px; padding: 18px; border: 2px solid transparent; border-radius: 16px; color: #fff;
+  background: linear-gradient(#15171b 0 0) padding-box, radial-gradient(160px at var(--x, -200px) var(--y, -200px), #ff7a3c, #2f323a) border-box; }
+.spotlit b { font-size: 28px; line-height: 1.2; }
+.spotlit small { color: #ff9a68; font-weight: 700; }
+.spotlit b span { font-size: 14px; font-weight: 400; }
+```
+
+```js
+function spotlight(card) {
+  card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect();
+    card.style.setProperty('--x', e.clientX - r.left + 'px'); card.style.setProperty('--y', e.clientY - r.top + 'px'); });
+  card.addEventListener('pointerleave', () => { card.style.removeProperty('--x'); card.style.removeProperty('--y'); });
+}
+```
+
+</details>
+
+### 23. Bottom sheet spring
+
+The sheet shoots up, goes about 5% too far, and settles. The video uses 600 ms and prints its curve on screen, used here as it is.
+
+```text
+Open the choices in a sheet from the bottom edge, using a native dialog. It rises in 600 ms with this curve: linear(0, .55 15%, 1.05 40%, .99 65%, 1), so it overshoots once and settles. Extend the sheet's colour below the screen edge so no gap shows during the overshoot. Close in 220 ms with no bounce. Escape, a tap outside and a visible button all close it.
+```
+
+The bounce belongs to light choices such as sharing. For a filter or cart that people open all day, use `--ease-out` and 300 ms.
+
+<details><summary>Code: bottom sheet spring</summary>
+
+```html
+<button class="open-sheet" type="button">Share</button>
+<dialog class="fx bottom-sheet" aria-labelledby="share-title">
+  <h3 id="share-title">Share to</h3>
+  <button type="button">Copy link</button><button type="button">Message</button><button type="button">Email</button>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+```
+
+```css
+.bottom-sheet { inset: auto 0 0; width: min(100%, 460px); max-width: none; max-height: 80dvh; margin: 0 auto; border: 0; border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: #fff; color: var(--ink); box-shadow: 0 60px 0 #fff;      /* fills the gap below while it overshoots */
+  translate: 0 calc(100% + 60px); transition: translate .22s var(--ease-edge), display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open] { translate: 0 0; transition: translate .6s linear(0, .55 15%, 1.05 40%, .99 65%, 1), display .6s allow-discrete, overlay .6s allow-discrete; }
+@starting-style { .bottom-sheet[open] { translate: 0 calc(100% + 60px); } }
+.bottom-sheet::backdrop { background: #0b0a1080; opacity: 0; transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete; }
+.bottom-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .bottom-sheet[open]::backdrop { opacity: 0; } }
+.bottom-sheet h3 { margin: 0 0 8px; }
+.bottom-sheet button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; }
+.bottom-sheet form button { margin-top: 8px; background: var(--muted); text-align: center; font-weight: 600; }
+.open-sheet { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
+```
+
+```js
+function bottomSheet(btn, sheet) {
+  btn.addEventListener('click', () => sheet.showModal());
+  sheet.addEventListener('click', e => { const r = sheet.getBoundingClientRect();      // a tap outside
+    if (e.target === sheet && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) sheet.close(); });
+}
+```
+
+</details>
+
+### 24. Floating label
+
+The label sits in the empty field and moves up to the border when it is needed. The video takes 300 ms and moves it once there is text. Here it moves as soon as the field is active, so it never sits where people are about to type.
+
+```text
+Put a real label inside the field. When the field gets focus, holds text or is filled in by the browser, move the label up onto the border at 75% size in 200 ms. Use only CSS: placeholder=" " with :placeholder-shown. The label must never disappear, and it needs 4.5:1 contrast in both places.
+```
+
+A label above the field is still the safe default: it is easier to read and can’t be mistaken for text already typed in. See [tip 2 in UX basics](../ux-basics/README.md#2-labels-above-inputs).
+
+<details><summary>Code: floating label</summary>
+
+```html
+<div class="fx float"><input id="float-mail" type="email" autocomplete="email" placeholder=" "><label for="float-mail">Email address</label></div>
+```
+
+```css
+.float { position: relative; width: 260px; max-width: 100%; }
+.float input { width: 100%; height: 54px; padding: 0 14px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.float label { position: absolute; left: 10px; top: 15px; padding: 0 4px; line-height: 24px; background: #fff; color: #5d5b66; transform-origin: 0 50%; pointer-events: none;
+  transition: translate .2s var(--ease-out), scale .2s var(--ease-out), color .2s; }
+.float input:focus + label, .float input:not(:placeholder-shown) + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+.float input:autofill + label { translate: 0 -27px; scale: .75; color: var(--ink); }
+```
+
+</details>
+
+### 25. Sticky header shrink
+
+The header gives its space back as people scroll. It follows the scroll itself, not a clock, so it never runs behind.
+
+```text
+Make the header stick to the top and shrink from 96 to 56 px over the first 40 px of scrolling. Tie it to the scroll position with animation-timeline: scroll(), not to a scroll listener. Change only transforms, so the page below doesn't shift. Without support for scroll timelines, show the compact version once the header sticks.
+```
+
+The video animates `height` and `font-size`, which makes the browser lay out the page again on every frame. Here the header slides 40 px up behind the edge and only its contents move and scale.
+
+<details><summary>Code: sticky header shrink</summary>
+
+```html
+<header class="fx shrink"><a class="logo" href="/">Lumen</a><nav><a href="/shop">Shop</a> <a href="/cart">Cart (2)</a></nav></header>
+```
+
+```css
+.shrink { position: sticky; top: -40px; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 96px; margin: 0; padding: 40px 16px 0;
+  background: #fff; color: var(--ink); border-bottom: 1px solid #0002; }      /* 96 px tall, 56 of them stay on screen */
+.shrink a { color: inherit; text-decoration: none; }
+.shrink nav a { margin-left: 16px; }
+.shrink .logo { font-size: 20px; font-weight: 700; transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .shrink > * { animation: header-row linear both; animation-timeline: scroll(); animation-range: 0 40px; }
+    .shrink .logo { animation-name: header-logo; }
+  }
+}
+@keyframes header-row { from { translate: 0 -20px; } }
+@keyframes header-logo { from { translate: 0 -20px; scale: 1.5; } }
+html { scroll-padding-top: 72px; }      /* links to a heading, and keyboard focus, stop below the header */
+```
+
+</details>
+
+### 26. Accordion glide
+
+The answer opens and everything below slides down with it. The video takes 450 ms; 300 is enough for something people open several times.
+
+```text
+Build the accordion on native details and summary. Animate the height of the content from 0 to auto in 300 ms with interpolate-size: allow-keywords, so everything below slides along. Turn the arrow at the same time. Let several stay open: closing one automatically moves the text people are reading.
+```
+
+With native `details`, the browser’s own page search can find and open closed answers. Browsers without `interpolate-size` open it at once.
+
+<details><summary>Code: accordion glide</summary>
+
+```html
+<div class="fx accordion">
+  <details><summary>How long does delivery take?</summary><p>Two to four working days. You get a link to follow the parcel.</p></details>
+  <details><summary>Can I return an order?</summary><p>Yes, within 30 days. The label is in the box.</p></details>
+  <details><summary>Do you ship abroad?</summary><p>Yes, to all of Europe.</p></details>
+</div>
+```
+
+```css
+.accordion { width: 100%; interpolate-size: allow-keywords; }
+.accordion details { border-bottom: 1px solid #0002; }
+.accordion summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .3s var(--ease-edge); }
+.accordion [open] summary::after { rotate: 225deg; }
+.accordion p { margin: 0; padding-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .accordion details::details-content { height: 0; overflow: clip; transition: height .3s var(--ease-edge), content-visibility .3s allow-discrete; }
+  .accordion [open]::details-content { height: auto; }
+}
+```
+
+</details>
+
+### 27. Badge pop
+
+The count springs in, about 10% too big, and settles. The video uses 500 ms and starts from nothing.
+
+```text
+When the cart count goes up, pop the badge: from 0 the first time, from 60% after that, to full size in 400 ms with cubic-bezier(.34, 1.56, .64, 1). When it goes down, just change the number. At zero, remove the badge. Put the count in the button's accessible name too, and show 99+ above 99.
+```
+
+Goes well with tip 8: the product flies to the cart in an arc, then the badge pops.
+
+<details><summary>Code: badge pop</summary>
+
+```html
+<button class="fx badged" type="button" aria-label="Cart, empty"><svg viewBox="0 0 24 24" width="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span hidden>0</span></button>
+```
+
+```css
+.badged { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: var(--muted); color: var(--ink); }
+.badged span { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; background: #c62f26; color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; }
+.badged span[hidden] { display: none; }
+```
+
+```js
+// label turns a number into the button's name, such as n => n ? `Cart, ${n} items` : 'Cart, empty'
+function setBadge(btn, n, label) {
+  const badge = btn.querySelector('span'), before = +btn.dataset.n || 0;
+  btn.dataset.n = n; badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n; btn.setAttribute('aria-label', label(n));
+  if (n > before && !calm.matches) badge.animate({ scale: [before ? .6 : 0, 1] }, { duration: 400, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+}
+```
+
+</details>
+
+### 28. Scroll reveal stagger
+
+Each row fades up as it enters the screen. Nobody needs to set delays: rows come in one after the other because they are at different heights.
+
+```text
+Fade each row in and move it up 24 px as it enters the screen, tied to the scroll position with animation-timeline: view(), and finished when 60% of the row is visible. CSS only. Without support, or with reduced motion, everything is simply visible. Never use it on the first screen or on lists people search through.
+```
+
+The video moves rows 60 px. That much makes quick readers wait for the text, so it is 24 here. Because it is CSS, nothing stays invisible when a script fails.
+
+<details><summary>Code: scroll reveal stagger</summary>
+
+```html
+<ul class="fx reveal"><li>Behind the scenes</li><li>Voice recordings</li><li>Price list</li><li>Final edits</li><li>Spring lookbook</li><li>Studio playlist</li><li>Product shots</li><li>Launch notes</li></ul>
+```
+
+```css
+.reveal { display: grid; gap: 8px; margin: 0; padding: 8px; list-style: none; }
+.reveal li { padding: 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #0001; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal li { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes reveal { from { opacity: 0; translate: 0 24px; } }
+```
+
+</details>
+
+### 29. One-time code hop
+
+Each digit fills its box and the highlight hops to the next one.
+
+```text
+Show six boxes for the code, but use one real input on top of them, with autocomplete="one-time-code" and inputmode="numeric". Each digit fills its box and the highlighted frame moves on in 120 ms. Pasting, deleting and the phone's own code suggestion must fill all boxes. Check the code when the last digit is in, and if it is wrong, say so and keep it editable.
+```
+
+The video uses six separate inputs and moves focus between them. That is why so many code fields break when people paste, delete or tap the phone’s suggestion. One input does all three by itself, and a screen reader reads one field instead of six.
+
+<details><summary>Code: one-time code hop</summary>
+
+```html
+<label for="otp">Code from the text message</label>
+<div class="fx otp"><i></i><i></i><i></i><i></i><i></i><i></i><b></b><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+```
+
+```css
+.otp { --w: 40px; --g: 8px; position: relative; display: flex; gap: var(--g); width: calc(6 * var(--w) + 5 * var(--g)); margin-top: 8px; overflow: clip; overflow-clip-margin: 4px; }
+.otp i { flex: none; width: var(--w); height: 52px; border: 1px solid #8a8892; border-radius: 10px; background: #fff; transition: background .12s; }
+.otp i.is-filled { background: #e3f4e9; }
+.otp b { position: absolute; inset: 0 auto 0 0; width: var(--w); border: 2px solid var(--ink); border-radius: 10px; opacity: 0; translate: calc(var(--at, 0) * (var(--w) + var(--g))) 0; transition: translate .12s var(--ease-out); }
+.otp:focus-within b { opacity: 1; }
+.otp input { position: absolute; inset: 0 auto 0 0; width: calc(100% + 60px); padding: 0 0 0 calc((var(--w) - 1ch) / 2); border: 0; outline: 0; background: none; color: var(--ink); caret-color: transparent;
+  font: 600 24px/52px ui-monospace, Menlo, Consolas, monospace; letter-spacing: calc(var(--w) + var(--g) - 1ch); }
+```
+
+```js
+// done(code) runs once the last digit is in.
+function codeField(root, done) {
+  const input = root.querySelector('input'), boxes = [...root.querySelectorAll('i')]; let sent = '';
+  const show = () => { boxes.forEach((b, i) => b.classList.toggle('is-filled', i < input.value.length));
+    root.style.setProperty('--at', Math.min(input.selectionStart, boxes.length - 1)); };
+  input.removeAttribute('maxlength');                                      // or a pasted "482 917" loses its last digit
+  input.addEventListener('input', () => {
+    const at = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+    input.value = input.value.replace(/\D/g, '').slice(0, boxes.length); input.setSelectionRange(at, at); show();
+    if (input.value.length === boxes.length && input.value !== sent) done(input.value);
+    sent = input.value;
+  });
+  for (const type of ['focus', 'click', 'keyup', 'select']) input.addEventListener(type, show);
+}
+```
+
+</details>
+
+### 30. Underline sweep
+
+The line slides to the new tab. Its front edge leads by 60 ms, so it stretches on the way. In the video this takes 450 ms.
+
+```text
+Use one shared underline below the tabs. When the choice changes it slides to the new tab in 350 ms: the edge facing the new tab moves first and the other follows 60 ms later, with no bounce. It works in both directions. The selected tab is also bolder or darker, so it doesn't depend on the line alone.
+```
+
+This is 4 with other clothes on: the same HTML and the same `pillTabs()`. Add the class `line` and these styles.
+
+<details><summary>Code: underline sweep</summary>
+
+```html
+<fieldset class="fx tabs line"><legend>Product information</legend>
+  <label><input type="radio" name="info" checked>Details</label>
+  <label><input type="radio" name="info">Sizes</label>
+  <label><input type="radio" name="info">Reviews</label>
+  <label><input type="radio" name="info">Delivery</label>
+</fieldset>
+```
+
+```css
+.tabs.line { padding: 0; border-bottom: 1px solid #0002; border-radius: 0; background: none; }
+.tabs.line label { padding: 10px; }
+.tabs.line::before { top: auto; bottom: -2px; height: 3px; border-radius: 3px; background: #d4451a; box-shadow: none; }
+.tabs.line[data-dir="right"]::before { transition: right .35s var(--ease-out), left .35s var(--ease-out) .06s; }
+.tabs.line[data-dir="left"]::before  { transition: left .35s var(--ease-out), right .35s var(--ease-out) .06s; }
+```
+
+</details>
+
 ## Seventeen tips for how motion feels
 
-The transitions above say what moves. These say how: they apply to any of the twenty, and to plain menus, lists and dialogs too. **Read 17 first: it decides whether to animate at all.** Tips 1 to 4, 9, 10, 13 and 16 are safe defaults. Keep the rest for moments that deserve some character.
+The transitions above say what moves. These say how: they apply to any of the thirty, and to plain menus, lists and dialogs too. **Read 17 first: it decides whether to animate at all.** Tips 1 to 4, 9, 10, 13 and 16 are safe defaults. Keep the rest for moments that deserve some character.
 
 | # | Tip | Do this | Not this | Why |
 | --- | --- | --- | --- | --- |
@@ -989,10 +1369,11 @@ The same video series goes on with Fitts’s law, Hick’s law and the Doherty t
 
 ### Where the tips and the transitions disagree
 
-The transitions show what different videos do, and they don’t fully agree. The code above is unchanged. In a tool people use all day, follow the tips:
+The transitions show what different videos do, and they don’t fully agree. The code above keeps each video’s character. In a tool people use all day, follow the tips:
 
 - **7, origin-aware menu** grows from 78% in 280 ms. That is expressive. For an everyday menu use 95%, 200 ms in and 140 ms out, and keep its `transform-origin`.
 - **2, 4 and 15** use `--ease-pop`, which overshoots a little. Swap it for `--ease-out` where bounce would feel out of place.
+- **23, bottom sheet spring** overshoots, which tip 10 warns about. Keep it for light choices and leave it out for filters, carts and anything serious.
 - **4, tab pill glide** stretches its pill. If yours only slides, use `--ease-edge`.
 - **4 and 7 again:** tip 17 beats both. If people switch or open them all day long, make the change instant.
 
@@ -1202,9 +1583,17 @@ Motion rules for this project
   - Notifications: they pile up, newest in front, and spread out on hover or focus.
   - Swipe rows: the action buttons widen with the finger.
   - Deleting a row: it folds away while the list closes the gap.
+  - Filtering or sorting a grid: the cards that stay glide to their new places.
+  - Choices on a phone: a sheet rises from the bottom edge; it closes faster than it opens.
+  - Tall headers: they shrink with the scroll, and the page below doesn't shift.
+  - Accordions: the text below slides along, built on native details.
+  - A cart count that goes up: the badge pops.
+  - One-time codes: one real input drawn as boxes, and the highlight hops along.
+  - Text tabs: one underline slides, front edge first.
 - Accents, at most one per screen: magnetic main button, slider bubble that tilts with
   drag speed, heart that fills like liquid, theme change that spreads like ink, headline
-  that decodes, tick that draws itself, carousel with depth.
+  that decodes, tick that draws itself, carousel with depth, border that lights up under the
+  pointer, rows that fade up on scroll (never on the first screen).
 - Timing and feel, for everything that moves:
   - Menus and dropdowns open in 150 to 250 ms; exits take about 30% less time.
   - Popovers start at 95% size with a fade, never from 0. List rows enter 50 ms apart.
@@ -1233,16 +1622,17 @@ Motion rules for this project
 
 ## Source and limits
 
-The names and what each one does come from four short videos:
+The names and what each one does come from five short videos:
 
 - **1 to 10:** "10 high-craft transitions AI won't give you unless you ask for them" (39 seconds) by Miles Yoon (@milesyoon on Instagram).
 - **11 to 20:** "10 more high-craft transitions AI won't give you unless you ask for them" (46 seconds). A comment shown in the video names @theecommguy as its author.
+- **21 to 30:** "AI builds it fast. These 10 transitions will make it feel expensive." (46 seconds). The video doesn’t name its author.
 - **Tips 1 to 10:** "10 design tips for better UI/UX" (46 seconds). The video doesn’t name its author.
 - **Tips 11 to 17:** "10 design tips for better UI/UX" (50 seconds), whose slides are numbered 11 to 20. It doesn’t name its author either.
 
 What comes from where:
 
 - **From the videos:** the names, the spoken descriptions and the visible behaviour. Timings were read off the frames (24 and 30 per second), so each is good to about 40 ms, and the editor may have changed the speed.
-- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The first two videos show no code or settings. The other two show a few values on screen: 50 ms, 150 to 250 ms, 30% and 0.95. The limits, the easing choices and the review prompt in the tips are added here.
-- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme and the card in tip 12 switch at once.
+- **Added here:** when to use or skip each one, the general rules, the prompts, the code and the accessibility handling. The first two videos show no code or settings. The two with tips show a few values on screen: 50 ms, 150 to 250 ms, 30% and 0.95. The one behind 21 to 30 shows a short snippet for each. The code here is written anew, and each entry says where and why it differs. The limits, the easing choices and the review prompt in the tips are added here.
+- **Tested:** the code ran in desktop Chromium with mouse, keyboard and reduced motion. Safari, Firefox and real phones are untested. Where `sibling-index()` is missing, menu items appear together instead of one by one. Without the View Transitions API, the theme and the card in tip 12 switch at once. Without scroll timelines, 25 goes straight to its compact form and 28 just shows the rows.
 - **Text in the code** (labels, “Done”, “Try again”) is sample English. Move it to your translation files.
